@@ -1,0 +1,97 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import More from '../_more.astro';
+import { pic } from '../../lib/img';
+import { company } from '../../data/site';
+// "1997 to 2002" sets as a big 1997 with "to 2002" beneath it
+const years = company.milestones.map((m) => ({ ...m, parts: m.year.split(' to ') }));
+---
+<Base title="Milestones" description="Flemingo's milestones from 1997 to 2016: from first operations in Africa and UN commissary shops in Nairobi to India, Europe, cruise retail and the Carnival US contract.">
+  <PageHead
+    title="Flemingo’s evolution."
+    lead="From first operations in Africa in 1997 to a global travel retailer: the years that built Flemingo."
+    crumbs={[{ label: 'Company', href: '/the-company/overview' }, { label: 'Milestones' }]}
+    image={pic('wide-dhow')}
+    alt="A wooden dhow with a lateen sail crossing a calm sea at dusk off the East African coast"
+    image2={pic('crossing-sea')}
+    alt2="A cruise ship moored in a calm harbour at dusk"
+    position="center 60%"
+  />
+
+  <section class="section" data-nav-theme="light" aria-label="Milestones, 1997 to 2016">
+    <div class="wrap">
+      <div class="ms" data-ms>
+        <span class="ms__rail" aria-hidden="true"><span class="ms__fill" data-ms-fill></span></span>
+        <ol class="ms__list">
+        {years.map((m) => (
+          <li class="ms__item" data-ms-item>
+            <span class="ms__dot" aria-hidden="true" data-ms-dot></span>
+            <h2 class="ms__year tnum">
+              <span>{m.parts[0]}</span>
+              {m.parts[1] && <span class="ms__to">to {m.parts[1]}</span>}
+            </h2>
+            <ul class="rows ms__what">
+              {m.items.map((t) => <li>{t}</li>)}
+            </ul>
+          </li>
+        ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <More group="Company" current="/the-company/milestones" title="More about the company" />
+</Base>
+
+<style>
+  .ms { --rx: 5px; --pad: 2.4rem; --ys: clamp(3.2rem, 1.6rem + 5vw, 7rem); position: relative; }
+  .ms__list { list-style: none; }
+  .ms__rail { position: absolute; left: var(--rx); top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .ms__fill { position: absolute; left: -0.5px; top: 0; width: 2px; height: 100%; background: var(--red); transform-origin: top; }
+  .ms__item { position: relative; display: grid; gap: 1.4rem; padding: 0 0 clamp(3.5rem, 6vw, 6rem) var(--pad); }
+  .ms__item:last-child { padding-bottom: 0; }
+  .ms__dot { position: absolute; left: calc(var(--rx) - 6px); top: calc(var(--ys) * 0.42 - 6px); width: 13px; height: 13px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 1px var(--red), 0 0 0 6px var(--porcelain); transition: background-color 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out); }
+  .ms__year { display: grid; align-content: start; font: 300 var(--ys)/0.9 var(--f-display); letter-spacing: -0.055em; transition: color 0.6s var(--ease-out); }
+  .ms__to { margin-top: 0.7rem; font-size: var(--t-h3); letter-spacing: -0.02em; line-height: 1.1; }
+  .ms__what { align-self: start; }
+  .ms__what li { padding: 1.1rem 0; font: 300 var(--t-h3)/1.2 var(--f-display); letter-spacing: -0.02em; }
+  @media (min-width: 900px) {
+    .ms { --rx: clamp(1rem, 4vw, 5rem); --pad: calc(var(--rx) + clamp(2.5rem, 5vw, 6rem)); }
+    .ms__item { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap); }
+    .ms__what { margin-top: calc(var(--ys) * 0.1); }
+  }
+
+  /* the authored moment: the line draws down, each dot fills as it is reached and the year the line is on turns red.
+     Without motion the page shows the final frame: the line drawn, every dot filled, the last year lit. */
+  :global(html:not(.motion)) .ms__item:last-child .ms__year, .ms__item.is-now .ms__year { color: var(--red); }
+  :global(html.motion) .ms__fill { transform: scaleY(0); }
+  :global(html.motion) .ms__item:not(.is-on) .ms__dot { background: var(--porcelain); box-shadow: 0 0 0 1px rgb(20 17 20 / 0.35), 0 0 0 6px var(--porcelain); }
+</style>
+
+<script>
+  import { gsap, still } from '../../scripts/main';
+  const list = document.querySelector<HTMLElement>('[data-ms]');
+  if (list && !still) {
+    // the fill's leading edge rides the 62% line of the viewport; a dot is reached when the edge passes its centre
+    const items = [...list.querySelectorAll<HTMLElement>('[data-ms-item]')];
+    let at: number[] = [], now = -2;
+    const measure = () => {
+      const top = list.getBoundingClientRect().top;
+      at = items.map((it) => { const r = it.querySelector('[data-ms-dot]')!.getBoundingClientRect(); return r.top + r.height / 2 - top; });
+    };
+    gsap.fromTo('[data-ms-fill]', { scaleY: 0 }, {
+      scaleY: 1, ease: 'none',
+      scrollTrigger: {
+        trigger: list, start: 'top 62%', end: 'bottom 62%', scrub: true, onRefresh: measure,
+        onUpdate: (st) => {
+          const edge = st.progress * list.offsetHeight;
+          const n = at.filter((y) => y <= edge).length - 1;
+          if (n === now) return;
+          now = n;
+          items.forEach((it, i) => { it.classList.toggle('is-on', i <= n); it.classList.toggle('is-now', i === n); });
+        },
+      },
+    });
+  }
+</script>

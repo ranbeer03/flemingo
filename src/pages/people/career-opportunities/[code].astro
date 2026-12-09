@@ -1,0 +1,79 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import Openings from './_openings.astro';
+import CvForm from './_cv-form.astro';
+import { people } from '../../../data/site';
+
+export function getStaticPaths() {
+  return people.openings.map((opening) => ({ params: { code: opening.code }, props: { opening } }));
+}
+const { opening: o } = Astro.props;
+const facts = [
+  { k: 'Job code', v: o.code },
+  { k: 'City', v: o.city },
+  { k: 'Country', v: o.country },
+];
+---
+<Base noFooterCta title={`${o.title}, ${o.city}`} description={`Apply for ${o.title} (job code ${o.code}) at Flemingo International in ${o.city}, ${o.country}.`}>
+  <PageHead
+    title={`${o.title}.`}
+    lead={`An opening at Flemingo in ${o.city}, ${o.country}. Send your CV with the form below.`}
+    crumbs={[{ label: 'People', href: '/people/working-at-flemingo' }, { label: 'Career opportunities', href: '/people/career-opportunities' }, { label: o.title }]}
+  >
+    <a class="link link--red" href="#apply">Apply now</a>
+  </PageHead>
+
+  <section class="jb" data-nav-theme="light" aria-labelledby="look-title">
+    <div class="wrap">
+      <dl class="jb__facts" data-stagger>
+        {facts.map((f) => <div data-reveal><dt>{f.k}</dt><dd class="tnum">{f.v}</dd></div>)}
+      </dl>
+      <div class="jb__look">
+        <h2 class="h2" id="look-title" data-split>What we look for.</h2>
+        <ul class="rows jb__q" data-stagger>
+          {people.qualities.map((q) => <li data-reveal>{q}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section stone jb__apply" id="apply" data-nav-theme="light" aria-label={`Apply for ${o.title}`}>
+    <div class="wrap jb__grid">
+      <div class="jb__side">
+        <p class="statement" data-reveal>Our most successful candidates share these traits. If that sounds like you, apply here.</p>
+        {people.openings.length > 1 && (
+          <div class="jb__others" data-reveal>
+            <h2 class="h3">Other openings</h2>
+            <Openings except={o.code} />
+          </div>
+        )}
+      </div>
+      <CvForm code={o.code} role={o.title} country={o.country} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .jb { padding-block: clamp(1rem, 2vw, 2rem) var(--section); }
+  .jb__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1.4rem 2rem; margin: 0; max-width: 56rem; }
+  .jb__facts div { border-top: 1px solid var(--line); padding-top: 0.9rem; }
+  .jb__facts dt { font-size: var(--t-micro); color: var(--ink-2); }
+  .jb__facts dd { margin: 0.3rem 0 0; font: 400 1.35rem/1.2 var(--f-display); letter-spacing: -0.015em; }
+  .jb__look { display: grid; gap: 2rem; margin-top: clamp(5rem, 9vw, 9rem); }
+  .jb__look .h2 { max-width: 8ch; }
+  .jb__q li { padding: 1.1rem 0; font: 300 var(--t-h3)/1.25 var(--f-display); letter-spacing: -0.02em; }
+  .jb__grid { display: grid; gap: 3rem; align-items: start; }
+  .jb__side { display: grid; gap: 3.5rem; }
+  .jb__side .statement { max-width: 20ch; }
+  .jb__others .h3 { margin-bottom: 0.8rem; }
+  @media (min-width: 1000px) {
+    .jb__look { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .jb__look .h2 { grid-column: 1 / span 4; }
+    .jb__q { grid-column: 6 / span 7; }
+    .jb__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .jb__side { grid-column: 1 / span 5; }
+    .jb__grid > :global(form) { grid-column: 7 / span 6; }
+  }
+  :global(.ph__title) { max-width: 16ch; }
+</style>

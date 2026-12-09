@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import More from '../_more.astro';
+import { pic } from '../../lib/img';
+import { company } from '../../data/site';
+// CDIB's 2013 investment was in Flemingo Mezzanine Capital, as its own text says
+const investors = company.investors.map((i) => ({
+  ...i,
+  id: `iv-${i.name.split(' ')[0].toLowerCase()}`,
+  sinceText: !i.since ? null : `Invested in ${i.name.startsWith('CDIB') ? 'Flemingo Mezzanine Capital' : 'Flemingo'} in ${i.since}`,
+}));
+---
+<Base title="Our investors" description="The investors behind Flemingo International: Samena Capital, Cartesian Capital Group, Samara Capital, Albright Capital Management and CDIB Capital International.">
+  <PageHead
+    title="Our investors."
+    lead="Five investment groups stand behind Flemingo’s growth, from Samara Capital in 2007 to Samena Capital and Cartesian in 2014."
+    crumbs={[{ label: 'Company', href: '/the-company/overview' }, { label: 'Our investors' }]}
+    image={pic('int-gulf-skyline')}
+    alt="A Gulf city skyline at blue hour, its towers reflected in still water"
+  />
+
+  <section class="section iv" data-nav-theme="light" aria-label="Investors">
+    <div class="wrap">
+      {investors.map((inv) => (
+        <article class="iv__item" aria-labelledby={inv.id}>
+          <div class="iv__head" data-reveal>
+            <h2 class="iv__name" id={inv.id}>{inv.name}</h2>
+            {inv.sinceText && <p class="iv__since">{inv.sinceText}</p>}
+          </div>
+          <div class="prose iv__text" data-reveal>
+            {inv.text.map((t) => <p>{t}</p>)}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <More group="Company" current="/the-company/our-partners" title="More about the company" />
+</Base>
+
+<style>
+  .iv { padding-top: clamp(2rem, 4vw, 4rem); }
+  .iv__item { display: grid; gap: 1.6rem; padding-block: clamp(2.4rem, 5vw, 4.5rem); border-top: 1px solid var(--line); }
+  .iv__item:last-child { border-bottom: 1px solid var(--line); }
+  .iv__name { font: 300 var(--t-h2)/1 var(--f-display); letter-spacing: -0.045em; max-width: 11ch; }
+  .iv__since { margin-top: 1.1rem; display: inline-flex; align-items: center; gap: 0.6rem; font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .iv__since::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+  .iv__text { color: var(--ink-2); }
+  @media (min-width: 960px) {
+    .iv__item { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .iv__head { grid-column: 1 / span 7; }
+    .iv__text { grid-column: 8 / span 5; padding-top: 0.5rem; }
+  }
+</style>

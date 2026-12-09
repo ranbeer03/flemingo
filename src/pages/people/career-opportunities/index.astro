@@ -1,0 +1,60 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import More from '../../_more.astro';
+import Openings from './_openings.astro';
+import CvForm from './_cv-form.astro';
+import { people } from '../../../data/site';
+---
+<Base noFooterCta title="Career opportunities" description="Current openings at Flemingo International in Dubai, and a form to send your CV for roles in our international duty free and travel retail business.">
+  <PageHead
+    title="Career opportunities."
+    lead="Apply for a current opening, or send us your CV and tell us where in the world you would like to work."
+    crumbs={[{ label: 'People', href: '/people/working-at-flemingo' }, { label: 'Career opportunities' }]}
+  >
+    <a class="link link--red" href="#apply">Send your CV</a>
+  </PageHead>
+
+  <section class="section co" data-nav-theme="light" aria-labelledby="open-title">
+    <div class="wrap co__grid">
+      <div class="co__life">
+        <h2 class="h2" id="open-title" data-split>Life at Flemingo.</h2>
+        <p class="co__text" data-reveal>{people.life}</p>
+      </div>
+      <div class="co__list">
+        <p class="co__count" data-reveal>{people.openings.length} current openings</p>
+        <Openings />
+      </div>
+    </div>
+  </section>
+
+  <section class="section stone co__apply" id="apply" data-nav-theme="light" aria-label="Send your CV">
+    <div class="wrap co__formgrid">
+      <div class="co__formside" data-reveal>
+        <p class="statement">If you would like to be one of us, start here.</p>
+        <p class="co__note">Attach your CV as a PDF, DOC or DOCX file of up to 1 MB, and choose the country you would most like to work in.</p>
+      </div>
+      <CvForm />
+    </div>
+  </section>
+
+  <More group="People" current="/people/career-opportunities" title="More about working with us" />
+</Base>
+
+<style>
+  .co { padding-top: clamp(2rem, 4vw, 4rem); }
+  .co__grid, .co__formgrid { display: grid; gap: 3rem; align-items: start; }
+  .co__life .h2 { max-width: 9ch; }
+  .co__text { margin-top: 1.6rem; color: var(--ink-2); max-width: 44ch; }
+  .co__count { font-size: var(--t-small); color: var(--ink-2); margin-bottom: 1rem; }
+  .co__formside { display: grid; gap: 1.4rem; }
+  .co__formside .statement { max-width: 18ch; }
+  .co__note { color: var(--ink-2); max-width: 36ch; }
+  @media (min-width: 1000px) {
+    .co__grid, .co__formgrid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .co__life { grid-column: 1 / span 5; }
+    .co__list { grid-column: 7 / span 6; padding-top: 0.6rem; }
+    .co__formside { grid-column: 1 / span 4; position: sticky; top: calc(var(--nav-h) + 2rem); }
+    .co__formgrid > :global(form) { grid-column: 6 / span 7; }
+  }
+</style>

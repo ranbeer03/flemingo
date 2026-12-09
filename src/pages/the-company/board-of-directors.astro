@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Frame from '../../components/Frame.astro';
+import More from '../_more.astro';
+import { pic, photo } from '../../lib/img';
+import { company } from '../../data/site';
+const ceo = company.board[0];
+---
+<Base title="Board of directors" description={`${ceo.name}, ${ceo.role} of Flemingo International, partnered with Flemingo in 2003 and set up its Indian duty free business.`}>
+  <PageHead
+    title="Board of directors."
+    lead={`Flemingo is led by its ${ceo.role.toLowerCase()}, ${ceo.name}.`}
+    crumbs={[{ label: 'Company', href: '/the-company/overview' }, { label: 'Board of directors' }]}
+    image={pic('int-boardroom')}
+    alt="An empty boardroom at dusk, leather chairs around a walnut table and a city beyond the glass"
+    position="center 62%"
+  />
+
+  <section class="section bd" data-nav-theme="light" aria-labelledby="ceo-name">
+    <div class="wrap bd__grid">
+      <div class="bd__who">
+        <Frame src={photo('atul-ahuja')} alt={`${ceo.name}, ${ceo.role}`} ratio="1 / 1" sizes="(min-width: 960px) 22rem, 70vw" class="bd__photo" />
+        <h2 class="h3 bd__name" id="ceo-name">{ceo.name}</h2>
+        <p class="bd__role">{ceo.role}</p>
+      </div>
+      <div class="bd__text">
+        <p class="statement" data-reveal>{ceo.bio}</p>
+        <dl class="bd__facts" data-stagger>
+          <div data-reveal><dt>With Flemingo since</dt><dd class="tnum">2003</dd></div>
+          <div data-reveal><dt>Set up</dt><dd>The Indian duty free business</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <More group="Company" current="/the-company/board-of-directors" title="More about the company" />
+</Base>
+
+<style>
+  .bd__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+  .bd__who { max-width: 22rem; }
+  .bd__name { margin-top: 1.4rem; }
+  .bd__role { margin-top: 0.35rem; color: var(--ink-2); }
+  .bd__text .statement { max-width: 28ch; }
+  .bd__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.4rem 2rem; margin: clamp(2.5rem, 5vw, 4rem) 0 0; max-width: 40rem; }
+  .bd__facts div { border-top: 1px solid var(--line); padding-top: 0.9rem; }
+  .bd__facts dt { font-size: var(--t-micro); color: var(--ink-2); }
+  .bd__facts dd { margin: 0.3rem 0 0; font-weight: 500; }
+  @media (min-width: 960px) {
+    .bd__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+    .bd__who { grid-column: 1 / span 4; }
+    .bd__text { grid-column: 6 / span 7; padding-top: 0.4rem; }
+  }
+</style>

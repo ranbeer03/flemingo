@@ -1,0 +1,69 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { site, offices } from '../data/site';
+
+interface Props { title: string; description: string; image?: string; noFooterCta?: boolean; noFooterOffices?: boolean; schema?: object }
+const { title, description, image = '/og.jpg', noFooterCta = false, noFooterOffices = false, schema } = Astro.props;
+const full = title === site.name ? `${site.name} | ${site.strap}` : `${title} | ${site.name}`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const org = {
+  '@context': 'https://schema.org', '@type': 'Organization', name: site.name, alternateName: site.short,
+  slogan: site.strap, url: site.url, logo: `${site.url}/brand/flemingo-logo.svg`, foundingDate: String(site.founded),
+  address: { '@type': 'PostalAddress', postOfficeBoxNumber: '61239', addressLocality: 'Jebel Ali Free Zone, Dubai', addressCountry: 'AE' },
+  telephone: offices[0].phone[0], sameAs: site.social.map((s) => s.href),
+};
+---
+<!doctype html>
+<html lang="en" data-form-endpoint={site.forms.endpoint} data-form-key={site.forms.accessKey}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="theme-color" content="#121014" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={new URL(image, site.url).href} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/brand/flemingo-mark.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preload" href="/fonts/urbanist.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/madefor.woff2" as="font" type="font/woff2" crossorigin />
+  <slot name="head" />
+  <link rel="expect" href="#vt-end" blocking="render" />
+  <script is:inline>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.visibilityState !== 'hidden') d.classList.add('motion');
+      // arrivals from another page of this site skip first-screen entrances (the page dissolves in instead)
+      addEventListener('pagereveal', function (e) { if (e.viewTransition) d.classList.add('nav-in'); });
+      try { var r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin && performance.getEntriesByType('navigation')[0].type === 'navigate') d.classList.add('nav-in'); } catch (_) {}
+      // if the scripts fail to load, nothing may stay hidden: drop to the still page and lift the intro
+      setTimeout(function () {
+        if (window.__flReady) return;
+        d.classList.remove('motion', 'intro-on');
+        var i = document.querySelector('[data-intro]'); if (i) i.hidden = true;
+      }, 3000);
+    })();
+  </script>
+  <script type="application/ld+json" set:html={JSON.stringify(schema ?? org)} />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <Nav />
+  <main id="main" tabindex="-1">
+    <slot />
+  </main>
+  <Footer cta={!noFooterCta} showOffices={!noFooterOffices} />
+  <div id="vt-end"></div>
+  <script>
+    import '../scripts/main.ts';
+  </script>
+</body>
+</html>

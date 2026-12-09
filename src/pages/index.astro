@@ -1,0 +1,523 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Globe from '../components/Globe.astro';
+import Logo from '../components/Logo.astro';
+import Frame from '../components/Frame.astro';
+import Allowance from '../components/Allowance.astro';
+import { Picture } from 'astro:assets';
+import { pic, widthsFor } from '../lib/img';
+import { crossings, regions, recentPress, site } from '../data/site';
+import brands from '../data/brands.json';
+import news from '../data/news.json';
+
+const letters = (Object.entries(brands) as [string, string[]][]).filter(([, b]) => b.length);
+const AZ_SHOWN = 12; // names per letter on the home page; the rest are one link away
+const byDate = (s: string) => Date.parse(s.replace(/^\w+day /, '').replace(/(\d+)(st|nd|rd|th)/, '$1'));
+const latestNews = [...news].sort((a, b) => byDate(b.date) - byDate(a.date)).slice(0, 2);
+const xingImg: Record<string, string> = { airports: 'luxury-hall', cruise: 'crossing-sea', inflight: 'crossing-inflight', diplomatic: 'diplomatic', speciality: 'floor-bright', fnb: 'coffee-corner' };
+const xingAlt: Record<string, string> = {
+  airports: 'A Flemingo duty free hall, a long walkway lined with lit whisky and fragrance displays',
+  cruise: 'A cruise ship moored in a calm harbour at dusk',
+  inflight: 'An inflight duty free trolley in a quiet aircraft cabin at night',
+  diplomatic: 'A diplomatic duty free store with Tissot and ck watch cases',
+  speciality: 'A bright duty free floor with handbags and souvenirs on white display towers',
+  fnb: 'A Coffee Corner counter with pendant lights and a pastry case',
+};
+const cats = [
+  { name: 'Fragrance', img: 'liquor-hall', pos: '14% 50%', brands: ['Chanel', 'Dior', 'Tom Ford', 'Jo Malone', 'Hermès'], alt: 'A fragrance gondola in front of lit liquor walls in a Flemingo duty free store' },
+  { name: 'Spirits and wine', img: 'liquor-wall', brands: ['Johnnie Walker', 'Glenfiddich', 'Hennessy', 'Moët & Chandon', 'Penfolds'], alt: 'A wall of whisky and bourbon bottles in neat rows on lit shelves' },
+  { name: 'Watches and jewellery', img: 'watches', pos: '30% 50%', brands: ['TAG Heuer', 'Omega', 'Longines', 'Tissot', 'Swarovski'], alt: 'A TAG Heuer watch boutique with lit display cases' },
+  { name: 'Beauty and skincare', img: 'beauty-hall', brands: ['La Mer', 'Clinique', 'Estée Lauder', 'Shiseido', 'Kiehl’s'], alt: 'Chanel, Clarins and Lancôme counters in a Flemingo duty free beauty hall' },
+  { name: 'Fashion and accessories', img: 'bright-boutique', brands: ['Burberry', 'Longchamp', 'Michael Kors', 'Ray-Ban', 'TUMI'], alt: 'A bright boutique with jewellery cases, sunglasses and leather goods' },
+  { name: 'Confectionery', img: 'confectionery', brands: ['Godiva', 'Neuhaus', 'Michel Cluizel'], alt: 'Chocolate, tobacco and liquor displays in a Flemingo duty free store' },
+];
+const keyYears = [
+  { year: '1997', text: 'First outlet in Africa, distribution in Dubai, UN commissary shops in Nairobi' },
+  { year: '2003', text: 'Into India, then its seaports, airports and border shops' },
+  { year: '2010', text: 'Into Europe with Baltona, and into Cape Verde' },
+  { year: '2014', text: 'Harding Retail joins, taking Flemingo to sea' },
+  { year: '2016', text: 'The Carnival US cruise contract' },
+];
+---
+<Base title={site.name} description="Flemingo International is a Dubai-based duty free and travel retail operator, running stores at airports, seaports and land borders, on cruise ships, inflight and for the diplomatic community since 1997.">
+
+  <!-- the opening frame is the first thing painted: fetch it ahead of everything else on the page -->
+  <link slot="head" rel="preload" as="image" href="/film/runway-wide.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
+  <link slot="head" rel="preload" as="image" href="/film/runway-tall.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
+
+  <!-- Every load of the home page: the takeoff film plays, the runway lights become the logo, the logo flies into the nav and the site appears -->
+  <div class="intro" data-intro hidden>
+    <div class="intro__film" data-intro-film aria-hidden="true">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="/film/runway-tall.webp" />
+        <img src="/film/runway-wide.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+      </picture>
+      <video data-wide="/film/runway-wide.mp4" data-tall="/film/runway-tall.mp4" muted playsinline preload="none" disablepictureinpicture></video>
+      <picture class="intro__plate" data-intro-plate>
+        <source media="(max-aspect-ratio: 1/1)" srcset="/film/runway-tall-plate.webp" />
+        <img src="/film/runway-wide-plate.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+      </picture>
+    </div>
+    <div class="intro__logo" data-intro-logo aria-hidden="true"><Logo /></div>
+    <button class="link intro__skip" type="button" data-intro-skip>Skip intro</button>
+  </div>
+  <script is:inline>
+    // decided before first paint, so the site never shows for a frame before the intro covers it; the film starts loading now.
+    // Every load and refresh plays it, always onto the hero; arriving from another page of the site does not.
+    (function () {
+      var d = document.documentElement, intro = document.currentScript.previousElementSibling;
+      if (!d.classList.contains('motion') || d.classList.contains('nav-in')) return;
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      scrollTo(0, 0);
+      intro.hidden = false;
+      d.classList.add('intro-on');
+      var v = intro.querySelector('video');
+      v.src = matchMedia('(max-aspect-ratio: 1/1)').matches ? v.dataset.tall : v.dataset.wide;
+      v.preload = 'auto';
+      var p = v.play(); if (p) p.catch(function () {});
+    })();
+  </script>
+
+  <!-- Hero: words on a clean ground, photographs composed beside them -->
+  <section class="hero night" data-nav-theme="dark">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <h1 class="hero__title" data-hero>The duty free people.</h1>
+        <p class="hero__lead" data-hero>Duty free and travel retail at airports, seaports and land borders, on cruise ships and aircraft, and for the diplomatic community. Since 1997.</p>
+        <div class="hero__actions" data-hero>
+          <a class="btn" href="/contact-us#enquiry">Partner with us <Icon name="arrow" /></a>
+          <a class="link" href="#allowance">Know your allowance <Icon name="arrow" /></a>
+        </div>
+      </div>
+      <div class="hero__art">
+        <figure class="hero__big frame" data-hero-img>
+          <Picture src={pic('go-entrance')} alt="The entrance of a Go Duty Free by Flemingo store, its liquor wall lit beneath a slatted ceiling" formats={['avif', 'webp']} widths={widthsFor(pic('go-entrance'), [600, 900, 1200, 1600])} sizes="(min-width: 960px) 38vw, 92vw" loading="eager" data-depth="0.08" />
+        </figure>
+        <figure class="hero__small" data-hero-img>
+          <div class="frame"><Picture src={pic('hero-macro')} alt="A crystal perfume bottle and a whisky tumbler with a red silk ribbon" formats={['avif', 'webp']} widths={[400, 700, 1000]} sizes="(min-width: 960px) 19vw, 46vw" loading="eager" data-depth="-0.12" /></div>
+          <figcaption class="cap">Fragrance and fine spirits, the heart of every duty free store.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <ul class="wrap hero__strip" aria-label="Where we sell">
+      {crossings.map((c) => <li><Icon name={c.id} />{c.short}</li>)}
+    </ul>
+  </section>
+
+  <!-- Photo to section: the Go Duty Free gate opens to full bleed, then the statement rises over it on a solid panel -->
+  <section class="open" data-open data-nav-theme="dark">
+    <div class="open__stage" data-open-stage>
+      <div class="open__img" data-open-img>
+        <Picture src={pic('go-sign')} alt="The Go Duty Free by Flemingo sign above an airport corridor, the gates signed beneath it" formats={['avif', 'webp']} widths={widthsFor(pic('go-sign'))} sizes="(max-width: 759px) 200vw, 100vw" loading="lazy" />
+      </div>
+      <div class="open__panel" data-open-panel data-nav-theme="light">
+        <div class="open__panel-in">
+          <p class="statement">Since 1997 Flemingo has opened shops wherever travellers cross a border: UN commissary shops in Nairobi first, then airports and seaports across Africa and India, cruise ships, aircraft cabins and diplomatic missions.</p>
+          <dl class="open__facts">
+            <div><dt>Founded</dt><dd>1997</dd></div>
+            <div><dt>Head office</dt><dd>Jebel Ali Free Zone, Dubai</dd></div>
+            <div><dt>Regional head office</dt><dd>Seeduwa, Sri Lanka</dd></div>
+            <div><dt>India office</dt><dd>Navi Mumbai</dd></div>
+          </dl>
+          <a class="link link--red" href="/the-company/overview">Our story <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The crossings: each one opens through the flamingo -->
+  <section class="xing" data-xing data-nav-theme="light" aria-labelledby="xing-title">
+    <div class="xing__stage" data-xing-stage>
+      <div class="wrap xing__grid">
+        <div class="xing__side">
+          <h2 class="h2 xing__title" id="xing-title" data-split>Six ways across a border.</h2>
+          <p class="lead xing__lead" data-reveal>A sale is only duty free because someone is crossing. Flemingo runs a shop at each kind of crossing.</p>
+          <ol class="xing__toc" aria-label="Crossings">
+            {crossings.map((c, i) => (
+              <li class:list={{ 'is-on': i === 0 }} data-xing-toc>
+                <button type="button" data-xing-go={i}><Icon name={c.id} /><span>{c.name}</span></button>
+              </li>
+            ))}
+          </ol>
+          <div class="xing__progress" aria-hidden="true"><span data-xing-bar></span></div>
+        </div>
+        <div class="xing__items">
+          {crossings.map((c, i) => (
+            <article class="xing__item" data-xing-item aria-labelledby={`x-${c.id}`}>
+              <div class="xing__photo frame" data-xing-photo>
+                <Picture src={pic(xingImg[c.id])} alt={xingAlt[c.id]} formats={['avif', 'webp']} widths={widthsFor(pic(xingImg[c.id]), [640, 960, 1280, 1700])} sizes="(min-width: 960px) 62vw, 100vw" loading={i < 2 ? 'eager' : 'lazy'} />
+              </div>
+              <div class="xing__text">
+                <h3 class="h3" id={`x-${c.id}`}>{c.name}</h3>
+                <p class="xing__body">{c.text}</p>
+                <p class="xing__doc">Shown at the till: <strong>{c.doc}</strong></p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What travellers take home -->
+  <section class="cats night section" data-nav-theme="dark" aria-labelledby="cats-title">
+    <div class="wrap">
+      <div class="cats__head">
+        <h2 class="h2" id="cats-title" data-split>What travellers take home.</h2>
+        <div data-reveal>
+          <p class="lead">The categories a traveller looks for at the gate, from the most economical to the most luxurious, with quality at the helm.</p>
+          <a class="link link--red" href="/product-service/our-brands">Every brand, A to Z <Icon name="arrow" /></a>
+        </div>
+      </div>
+      <ul class="cats__grid">
+        {cats.map((c, i) => (
+          <li class="cats__item" data-col={i % 3} data-speed={i % 3 === 1 ? '0.07' : '-0.03'}>
+            <div class="frame cats__frame" data-rise>
+              <Picture src={pic(c.img)} alt={c.alt} style={c.pos && `object-position: ${c.pos}`} formats={['avif', 'webp']} widths={[480, 720, 1000, 1400]} sizes="(min-width: 960px) 30vw, (min-width: 600px) 46vw, 92vw" loading="lazy" data-parallax="0.1" />
+            </div>
+            <h3 class="cats__name">{c.name}</h3>
+            <p class="cats__brands">{c.brands.join(', ')}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="cats__note">Photographs from Flemingo stores. Brand names are from our published brand list.</p>
+    </div>
+  </section>
+
+  <!-- The globe: the markets, the offices, Dubai at the centre -->
+  <section class="globe night" data-nav-theme="dark" aria-labelledby="globe-title">
+    <div class="wrap globe__grid">
+      <div class="globe__copy">
+        <h2 class="h2" id="globe-title" data-split>Dubai at the centre. Stores from Nairobi to the Caribbean.</h2>
+        <p class="lead" data-reveal>Our head office sits in the Jebel Ali Free Zone. Regional teams run the business from Sri Lanka and India, close to the stores they serve.</p>
+        <ul class="rows globe__regions" data-stagger>
+          {regions.map((r) => <li data-reveal><span class="globe__rname">{r.name}</span><span class="globe__rplaces">{r.places.join(', ')}</span></li>)}
+        </ul>
+        <a class="link link--red" href="/our-presence" data-reveal>Our presence <Icon name="arrow" /></a>
+      </div>
+      <Globe />
+    </div>
+  </section>
+
+  <!-- Origin and years -->
+  <section class="origin section" data-nav-theme="light" aria-labelledby="origin-title">
+    <div class="wrap">
+      <Frame src={pic('wide-dhow')} alt="A wooden dhow with a lateen sail crossing a calm sea at dusk off the East African coast" ratio="21 / 8" sizes="(min-width: 1520px) 1520px, 100vw" reveal="gate" parallax={0.14} position="center 60%" caption="The trade route that started it: East Africa to the Gulf." />
+      <div class="origin__grid">
+        <h2 class="h2" id="origin-title" data-split>One step, then a thousand miles.</h2>
+        <div data-reveal>
+          <p class="lead">Flemingo began in 1997 on the trade routes between East Africa and the Middle East, with its first outlet in Africa and its distribution business in Dubai.</p>
+          <a class="link link--red" href="/the-company/milestones">All milestones <Icon name="arrow" /></a>
+        </div>
+      </div>
+      <div class="years">
+        <span class="years__line" data-draw aria-hidden="true"></span>
+        <ol class="years__list" data-stagger>
+          {keyYears.map((y) => <li data-reveal><span class="years__dot" aria-hidden="true"></span><span class="years__year">{y.year}</span><p>{y.text}</p></li>)}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Brands -->
+  <section class="brands" data-nav-theme="light" aria-labelledby="brands-title">
+    <div class="wrap brands__head">
+      <h2 class="h2" id="brands-title" data-split>From Aberfeldy to Zenith.</h2>
+      <a class="btn btn--ghost" href="/product-service/our-brands" data-reveal>Browse every brand <Icon name="arrow" /></a>
+    </div>
+    <!-- A to Z: one letter at a time, its brands set large enough to read; the letter advances by itself while in view -->
+    <div class="wrap az" data-az>
+      <p class="az__big" aria-hidden="true"><span data-az-big>{letters[0][0]}</span></p>
+      <div class="az__sets">
+        {letters.map(([L, names], i) => (
+          <ul class:list={['az__set', { 'is-on': i === 0 }]} data-az-set={L} id={`az-${L}`} aria-label={`Brands beginning with ${L}`}>
+            {names.slice(0, AZ_SHOWN).map((n) => <li>{n}</li>)}
+            {names.length > AZ_SHOWN && <li class="az__more"><a class="link link--red" href={`/product-service/our-brands#letter-${L}`} tabindex={i === 0 ? undefined : -1}>And {names.length - AZ_SHOWN} more <Icon name="arrow" /></a></li>}
+          </ul>
+        ))}
+      </div>
+      <ol class="az__index" aria-label="Brands by letter">
+        {letters.map(([L], i) => <li><button type="button" class="tnum" data-az-go={L} aria-controls={`az-${L}`} aria-pressed={i === 0 ? 'true' : 'false'}>{L}</button></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <!-- The live tool -->
+  <section class="allowance stone section" id="allowance" data-nav-theme="light" aria-labelledby="allow-title">
+    <div class="wrap allowance__grid">
+      <div class="allowance__head">
+        <h2 class="h2" id="allow-title" data-split>Know what you can carry.</h2>
+        <p class="lead" data-reveal>Choose where you are flying and your pass fills with that country’s duty free allowance.</p>
+        <a class="link link--red" href="/product-service/know-your-allowance" data-reveal>Every country <Icon name="arrow" /></a>
+      </div>
+      <div data-reveal><Allowance id="home-allow" /></div>
+    </div>
+  </section>
+
+  <!-- People: a real photograph, the words on their own panel overlapping it -->
+  <section class="people section" data-nav-theme="light" aria-labelledby="people-title">
+    <div class="wrap people__grid">
+      <Frame src={pic('people-team')} alt="Flemingo store staff in uniform in front of a Flemingo banner" ratio="16 / 10" sizes="(min-width: 960px) 60vw, 100vw" class="people__img" parallax={0.1} caption="Service at the counter is our best product, alongside the goods themselves." />
+      <div class="people__panel card" data-reveal data-speed="0.08">
+        <h2 class="h3" id="people-title">Trained for every culture they serve.</h2>
+        <p>Every Flemingo team learns the brands on the shelf, culturally specific selling, and the local language. After training, development continues for as long as people are with us.</p>
+        <div class="people__actions">
+          <a class="btn" href="/people/career-opportunities">Open roles <Icon name="arrow" /></a>
+          <a class="link" href="/people/working-at-flemingo">Working at Flemingo <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- News -->
+  <section class="press section" data-nav-theme="light" aria-labelledby="press-title">
+    <div class="wrap press__grid">
+      <div>
+        <h2 class="h2" id="press-title" data-split>In the news.</h2>
+        <a class="link link--red" href="/media/news-events" data-reveal>News and events <Icon name="arrow" /></a>
+      </div>
+      <ul class="rows" data-stagger>
+        {recentPress.map((p) => (
+          <li data-reveal><a class="press__item" href={p.href} target="_blank" rel="noopener"><span class="press__meta">{p.date} · {p.source}</span><span class="press__title">{p.title}</span><Icon name="arrow-up-right" /></a></li>
+        ))}
+        {latestNews.map((n) => (
+          <li data-reveal><a class="press__item" href={`/media/news/${n.slug}`}><span class="press__meta">{n.date.replace(/^\w+day /, '')} · {n.place}</span><span class="press__title">{n.title}</span><Icon name="arrow" /></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* intro: the takeoff film, then the logo flies into the nav */
+  .intro { --logo-word: #fff; --logo-tag: #fff; position: fixed; inset: 0; z-index: 200; color: var(--porcelain); }
+  .intro { animation: intro-gone 0s 16s forwards; } /* if the script never runs, the intro still gets out of the way */
+  @keyframes intro-gone { to { visibility: hidden; } }
+  .intro__film { position: absolute; inset: 0; background: var(--night); }
+  /* the film opens by fading up from night over its still first shot, so the moment it takes to start never reads as a stall */
+  .intro__film img, .intro__film video { animation: film-in 0.6s var(--ease-copy) both; }
+  @keyframes film-in { from { opacity: 0; } }
+  .intro__film img, .intro__film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .intro__plate { opacity: 0; } /* the runway with the logo's lights off, faded in under the logo as it forms */
+  .intro__logo { position: absolute; left: 0; top: 0; visibility: hidden; transform-origin: 0 0; will-change: transform; } /* placed over the film's logo by the timeline */
+  .intro__logo :global(svg) { display: block; width: 100%; height: auto; overflow: visible; }
+  .intro :focus-visible { outline-color: var(--red-glow); }
+  .intro__skip { position: absolute; right: var(--m); bottom: calc(clamp(16px, 3vw, 32px) + env(safe-area-inset-bottom)); background: none; border: 0; padding: 0; cursor: pointer; color: var(--porcelain); text-shadow: 0 1px 12px rgb(0 0 0 / 0.5); }
+  :global(html.motion.intro-on:not(.nav-in)) [data-hero], :global(html.motion.intro-on:not(.nav-in)) [data-hero-img] { animation-play-state: paused; } /* the hero enters as the film lifts */
+
+  /* hero */
+  .hero { position: relative; min-height: 100svh; padding-top: calc(var(--nav-h) + clamp(1.5rem, 4vw, 3.5rem)); display: flex; flex-direction: column; overflow: clip; }
+  .hero__grid { flex: 1; display: grid; gap: 3rem; align-items: center; }
+  .hero__title { font-size: var(--t-hero); font-weight: 300; line-height: 0.94; letter-spacing: -0.05em; max-width: 8ch; }
+  .hero__lead { margin-top: 1.8rem; font-size: var(--t-lead); line-height: 1.55; color: var(--mist); max-width: 40ch; }
+  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.8rem; margin-top: 2.4rem; }
+  .hero__art { position: relative; }
+  .hero__big { aspect-ratio: 4 / 5; width: 100%; margin: 0; }
+  .hero__big :global(img), .hero__small :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .hero__big :global(img) { object-position: 73% 50%; } /* the go disc and DUTY FREE BY FLEMINGO stay in frame */
+  .hero__small { position: absolute; width: 46%; left: -6%; bottom: -14%; margin: 0; }
+  .hero__small .frame { aspect-ratio: 1; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.75); }
+  .hero__small .cap { max-width: 26ch; }
+  .hero__strip { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem 2rem; padding-block: 2.2rem 2.4rem; color: var(--mist); font-size: var(--t-small); }
+  .hero__strip li { display: inline-flex; align-items: center; gap: 0.55rem; }
+  .hero__strip :global(svg) { width: 20px; height: 20px; color: var(--porcelain); opacity: 0.8; }
+  @media (min-width: 960px) {
+    .hero__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .hero__copy { grid-column: 1 / span 6; align-self: center; padding-bottom: 4rem; }
+    .hero__art { grid-column: 8 / span 5; align-self: start; margin-right: calc(-1 * var(--m)); }
+    .hero__big { height: min(76svh, 820px); aspect-ratio: auto; }
+    .hero__small { width: 52%; left: -32%; bottom: -12%; }
+    .hero__strip { margin-top: 3rem; }
+  }
+  @media (max-width: 959px) {
+    .hero__art { margin-bottom: 7rem; }
+    .hero__big { aspect-ratio: 1; }
+    .hero__small { left: auto; right: 0; bottom: -6rem; width: 50%; }
+    .hero__small .cap { display: none; }
+  }
+  :global(html.motion:not(.nav-in)) [data-hero] { animation: rise 1.15s var(--ease-copy) both; }
+  :global(html.motion:not(.nav-in)) .hero__lead { animation-delay: 0.12s; }
+  :global(html.motion:not(.nav-in)) .hero__actions { animation-delay: 0.22s; }
+  :global(html.motion:not(.nav-in)) [data-hero-img] { animation: reveal-up 1.5s var(--ease-cut) 0.15s both; }
+  :global(html.motion:not(.nav-in)) .hero__small[data-hero-img] { animation-delay: 0.45s; }
+  @keyframes rise { from { opacity: 0.2; translate: 0 30px; } }
+  @keyframes reveal-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+  /* open: photo to section */
+  .open { position: relative; background: var(--night); }
+  .open__stage { position: relative; }
+  .open__img { position: relative; height: 100svh; overflow: hidden; }
+  .open__img :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; } /* the sign stays in view */
+  .open__panel { position: relative; z-index: 2; background: var(--porcelain); color: var(--ink); }
+  .open__panel-in { padding: clamp(2.5rem, 5vw, 4.5rem) var(--m); display: grid; gap: 2rem; max-width: 64rem; }
+  .open__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem 2rem; margin: 0; }
+  .open__facts div { border-top: 1px solid var(--line); padding-top: 0.8rem; }
+  .open__facts dt { font-size: var(--t-micro); color: var(--ink-2); }
+  .open__facts dd { margin: 0.25rem 0 0; font-weight: 500; }
+  @media (min-width: 760px) {
+    :global(html.motion) .open__stage { height: 100svh; overflow: hidden; }
+    :global(html.motion) .open__img { position: absolute; inset: 0; height: auto; clip-path: inset(var(--ct, 16%) var(--cx, 24%) var(--cb, 16%) var(--cx, 24%)); }
+    :global(html.motion) .open__img :global(img) { scale: var(--s, 1.18); }
+    :global(html.motion) .open__panel { position: absolute; left: 0; bottom: 0; width: min(100%, 64rem); translate: 0 var(--py, 110%); }
+  }
+  @media (max-width: 759px) {
+    :global(html.motion) .open__img { clip-path: inset(9% 7% 9% 7%); transition: clip-path 1.5s var(--ease-cut); }
+    :global(html.motion) .open__img :global(img) { scale: 1.16; transition: scale 1.8s var(--ease-out); }
+    :global(html.motion) .open.is-open .open__img { clip-path: inset(0 0 0 0); }
+    :global(html.motion) .open.is-open .open__img :global(img) { scale: 1; }
+    .open { background: var(--porcelain); padding-bottom: 4rem; }
+    .open__img { height: 78svh; }
+    .open__panel { margin: -22svh var(--m) 0; border-radius: 22px; box-shadow: 0 30px 60px -30px rgb(20 17 20 / 0.4); }
+    .open__panel-in { padding: 1.8rem 1.4rem 1.6rem; gap: 1.4rem; }
+  }
+
+  /* crossings */
+  .xing { position: relative; }
+  .xing__stage { padding-block: var(--section); }
+  .xing__grid { display: grid; gap: 3rem; }
+  .xing__title { max-width: 9ch; }
+  .xing__lead { margin-top: 1.4rem; }
+  .xing__toc, .xing__progress { display: none; }
+  @media (min-width: 960px) { :global(html:not(.motion)) .xing__side { position: sticky; top: calc(var(--nav-h) + 2rem); align-self: start; } }
+  .xing__items { display: grid; gap: 4.5rem; }
+  .xing__photo { aspect-ratio: 3 / 2; }
+  .xing__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .xing__text { margin-top: 1.4rem; display: grid; gap: 0.6rem; max-width: 44rem; }
+  .xing__body { color: var(--ink-2); max-width: 52ch; }
+  .xing__doc { font-size: var(--t-small); color: var(--ink-2); }
+  .xing__doc strong { color: var(--ink); font-weight: 500; }
+  :global(html.motion) .xing__item.will-open .xing__photo { -webkit-mask: url('/brand/bird-mask.svg') center / 0% no-repeat; mask: url('/brand/bird-mask.svg') center / 0% no-repeat; }
+  :global(html.motion) .xing__item.is-open .xing__photo { animation: bird-open 2.1s both; }
+  :global(html.motion) .xing__item.is-done .xing__photo { -webkit-mask: none; mask: none; animation: none; }
+  /* mask-size itself is animated (WebKit does not repaint a mask driven by an animated custom property) */
+  @keyframes bird-open {
+    0% { -webkit-mask-size: 0%; mask-size: 0%; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+    38% { -webkit-mask-size: 78%; mask-size: 78%; }
+    56% { -webkit-mask-size: 78%; mask-size: 78%; animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0); }
+    100% { -webkit-mask-size: 950%; mask-size: 950%; }
+  }
+  @media (min-width: 960px) {
+    :global(html.motion) .xing__stage { height: 100svh; padding-block: calc(var(--nav-h) + 1.5rem) 2rem; display: flex; align-items: center; }
+    .xing__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; width: min(100% - 2 * var(--m), var(--max)); }
+    .xing__side { grid-column: 1 / span 4; }
+    .xing__items { grid-column: 5 / span 8; }
+    :global(html.motion) .xing__toc { display: grid; list-style: none; margin-top: 2.2rem; }
+    .xing__toc li { border-top: 1px solid var(--line); }
+    .xing__toc li:last-child { border-bottom: 1px solid var(--line); }
+    .xing__toc button { width: 100%; display: flex; align-items: center; gap: 0.85rem; min-height: 50px; background: none; border: 0; cursor: pointer; text-align: left; font: 500 0.98rem/1.25 var(--f-text); color: var(--ink-2); transition: color 0.3s; }
+    .xing__toc button :global(svg) { width: 22px; height: 22px; flex: none; transition: color 0.3s, transform 0.4s var(--ease-out); }
+    .xing__toc li.is-on button { color: var(--ink); }
+    .xing__toc li.is-on button :global(svg) { color: var(--red); transform: scale(1.1); }
+    @media (hover: hover) { .xing__toc button:hover { color: var(--ink); } }
+    :global(html.motion) .xing__progress { display: block; height: 2px; margin-top: 1.4rem; background: var(--line); }
+    .xing__progress span { display: block; height: 100%; background: var(--red); transform: scaleX(var(--p, 0)); transform-origin: left; }
+    :global(html.motion) .xing__items { display: grid; gap: 0; }
+    :global(html.motion) .xing__item { grid-area: 1 / 1; }
+    :global(html.motion) .xing__photo { aspect-ratio: auto; height: min(60svh, 40vw); }
+    :global(html.motion) .xing__item:not(:first-child) .xing__photo { -webkit-mask: url('/brand/bird-mask.svg') center / 0% no-repeat; mask: url('/brand/bird-mask.svg') center / 0% no-repeat; }
+    :global(html.motion) .xing__item:not(:first-child) .xing__text { opacity: 0; visibility: hidden; }
+    :global(html.motion) .xing__text { min-height: 9.5rem; }
+  }
+
+  /* categories */
+  .cats__head { display: grid; gap: 1.6rem 4rem; align-items: end; margin-bottom: clamp(3rem, 6vw, 6rem); }
+  .cats__head .h2 { max-width: 10ch; }
+  .cats__head .lead { margin-bottom: 1rem; }
+  @media (min-width: 960px) { .cats__head { grid-template-columns: 7fr 5fr; } }
+  .cats__grid { list-style: none; display: grid; gap: 3.5rem var(--gap); }
+  .cats__frame { aspect-ratio: 4 / 5; }
+  .cats__name { font: 300 var(--t-h3)/1.1 var(--f-display); letter-spacing: -0.02em; margin-top: 1.2rem; }
+  .cats__brands { margin-top: 0.4rem; color: var(--mist); font-size: var(--t-small); }
+  .cats__note { margin-top: 4rem; font-size: var(--t-micro); color: var(--mist); }
+  @media (min-width: 600px) { .cats__grid { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 960px) {
+    .cats__grid { grid-template-columns: repeat(3, 1fr); column-gap: clamp(24px, 3vw, 48px); }
+    .cats__item[data-col='1'] { margin-top: 9rem; }
+    .cats__item[data-col='2'] { margin-top: 4rem; }
+  }
+
+  /* globe */
+  .globe { padding-block: 0 var(--section); }
+  .globe__grid { display: grid; gap: 3rem; align-items: center; }
+  .globe__copy { display: grid; gap: 1.6rem; align-content: start; }
+  .globe__copy .h2 { max-width: 14ch; }
+  .globe__regions { margin-top: 0.6rem; }
+  .globe__regions li { display: grid; gap: 0.3rem; padding: 1rem 0; }
+  .globe__rname { font: 400 1.2rem/1.2 var(--f-display); }
+  .globe__rplaces { font-size: var(--t-small); color: var(--mist); }
+  @media (min-width: 960px) { .globe__grid { grid-template-columns: 5fr 7fr; gap: 4rem; } }
+
+  /* origin */
+  .origin__grid { display: grid; gap: 1.6rem 4rem; align-items: end; margin-top: clamp(3rem, 6vw, 5.5rem); }
+  .origin__grid .h2 { max-width: 11ch; }
+  .origin__grid .lead { margin-bottom: 1rem; }
+  @media (min-width: 960px) { .origin__grid { grid-template-columns: 7fr 5fr; } }
+  .years { position: relative; margin-top: clamp(3.5rem, 6vw, 5.5rem); padding-top: 2.2rem; }
+  .years__line { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--ink); }
+  .years__list { list-style: none; display: grid; gap: 2.2rem; }
+  .years li { position: relative; display: grid; gap: 0.6rem; align-content: start; }
+  .years__dot { position: absolute; top: calc(-2.2rem - 4px); left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
+  .years__year { font: 300 clamp(2.4rem, 1.6rem + 2.2vw, 3.8rem)/1 var(--f-display); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+  .years p { color: var(--ink-2); font-size: var(--t-small); max-width: 26ch; }
+  @media (min-width: 900px) { .years__list { grid-template-columns: repeat(5, 1fr); } }
+  @media (max-width: 899px) { .years__dot { display: none; } }
+
+  /* brands */
+  .brands { padding-block: 0 var(--section); overflow: clip; }
+  .brands__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .brands__head .h2 { max-width: 12ch; }
+  .az { display: grid; gap: 1.5rem 0; grid-template-columns: minmax(0, 1fr); }
+  .az__big { margin: 0; font: 300 clamp(6.5rem, 4rem + 10vw, 15rem)/0.8 var(--f-display); letter-spacing: -0.06em; color: var(--ink); overflow: hidden; }
+  .az__big span { display: inline-block; }
+  .az__sets { display: grid; align-items: start; }
+  .az__set { grid-area: 1 / 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; column-gap: var(--gap); visibility: hidden; }
+  .az__set.is-on { visibility: visible; }
+  .az__set li { min-width: 0; font: 300 clamp(1.3rem, 1.05rem + 0.9vw, 1.9rem)/1.25 var(--f-display); letter-spacing: -0.02em; padding-block: 0.3rem; border-top: 1px solid var(--line); }
+  .az__set .az__more { border-top-color: transparent; font: inherit; padding-top: 0.6rem; }
+  .az__index { list-style: none; margin: 0.5rem 0 0; padding: 0; display: flex; gap: 0.15rem; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .az__index::-webkit-scrollbar { display: none; }
+  .az__index button { min-width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: 500 0.95rem/1 var(--f-text); cursor: pointer; transition: color 0.3s var(--ease-out), background-color 0.3s var(--ease-out); }
+  @media (hover: hover) { .az__index button:hover { color: var(--ink); background: rgb(20 17 20 / 0.06); } }
+  .az__index button[aria-pressed='true'] { color: #fff; background: var(--red); }
+  @media (min-width: 960px) {
+    .az { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .az__big { grid-column: 1 / span 4; align-self: start; }
+    .az__sets { grid-column: 5 / span 8; }
+    .az__set { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .az__index { grid-column: 1 / -1; justify-content: space-between; overflow: visible; margin-top: 1.5rem; }
+  }
+
+  /* allowance */
+  .allowance__grid { display: grid; gap: 3rem; align-items: center; }
+  .allowance__head { display: grid; gap: 1.4rem; align-content: start; }
+  .allowance__head .h2 { max-width: 10ch; }
+  @media (min-width: 1100px) { .allowance__grid { grid-template-columns: 4fr 8fr; gap: 5rem; } }
+
+  /* people */
+  .people__grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 959px) { .people__grid :global(.people__img .cap) { display: none; } }
+  .people__panel { display: grid; gap: 1.1rem; margin: -4rem 1rem 0; position: relative; z-index: 2; }
+  .people__panel p { color: var(--ink-2); }
+  .people__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.6rem; margin-top: 0.6rem; }
+  @media (min-width: 960px) {
+    .people__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
+    .people__grid :global(.people__img) { grid-column: 1 / span 8; grid-row: 1; }
+    .people__panel { grid-column: 7 / span 6; grid-row: 1; margin: 6rem 0 0; }
+  }
+
+  /* press */
+  .press { padding-top: 0; }
+  .press__grid { display: grid; gap: 2rem 4rem; }
+  @media (min-width: 960px) { .press__grid { grid-template-columns: 4fr 8fr; } }
+  .press__grid .h2 { margin-bottom: 1rem; }
+  .press__item { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1.5rem; padding: 1.5rem 0; text-decoration: none; }
+  .press__meta { font-size: var(--t-small); color: var(--ink-2); }
+  .press__title { grid-column: 1; font: 400 clamp(1.2rem, 1rem + 0.6vw, 1.55rem)/1.25 var(--f-display); letter-spacing: -0.015em; max-width: 46ch; transition: color 0.25s; }
+  .press__item :global(svg) { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 24px; height: 24px; color: var(--red); transition: transform 0.4s var(--ease-out); }
+  @media (hover: hover) { .press__item:hover .press__title { color: var(--red-ink); } .press__item:hover :global(svg) { transform: translate(4px, -2px); } }
+</style>
+
+<script>
+  import '../scripts/home.ts';
+</script>

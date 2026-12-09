@@ -1,0 +1,39 @@
+---
+// The close of an interior page: the other pages in its group, as quiet tiles.
+import Icon from '../components/Icon.astro';
+import { nav } from '../data/site';
+interface Props { group: 'Company' | 'People'; current: string; title: string }
+const { group, current, title } = Astro.props;
+const links = nav.find((g) => g.label === group)!.items.filter((i) => i.href !== current);
+---
+<section class="more" data-nav-theme="light" aria-labelledby="more-title">
+  <div class="wrap">
+    <h2 class="h3 more__title" id="more-title">{title}</h2>
+    <ul class="more__list" data-stagger>
+      {links.map((l) => (
+        <li data-reveal>
+          <a href={l.href}><span class="more__name">{l.label}</span><span class="more__note">{l.note}</span><Icon name="arrow" /></a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .more { padding-block: clamp(4.5rem, 3rem + 5vw, 8rem); }
+  /* straight after a porcelain section, its own bottom padding is the gap */
+  :global(.section:not(.night):not(.stone)) + .more { padding-top: 0; }
+  .more__title { margin-bottom: 1.6rem; }
+  .more__list { list-style: none; display: grid; gap: 0.75rem; }
+  @media (min-width: 640px) { .more__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { .more__list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .more a { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1rem; align-items: center; min-height: 96px; padding: 1.15rem 1.4rem; background: #fff; border-radius: 18px; text-decoration: none; transition: background-color 0.3s, color 0.3s; }
+  .more__name { font: 400 1.3rem/1.15 var(--f-display); letter-spacing: -0.02em; }
+  .more__note { grid-column: 1; font-size: var(--t-small); color: var(--ink-2); transition: color 0.3s; }
+  .more a :global(svg) { grid-column: 2; grid-row: 1 / span 2; width: 22px; height: 22px; color: var(--red); transition: transform 0.4s var(--ease-out); }
+  @media (hover: hover) {
+    .more a:hover { background: var(--ink); color: var(--porcelain); }
+    .more a:hover .more__note { color: var(--mist); }
+    .more a:hover :global(svg) { transform: translateX(4px); }
+  }
+</style>

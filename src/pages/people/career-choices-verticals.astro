@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import More from '../_more.astro';
+import Openings from './career-opportunities/_openings.astro';
+import { pic } from '../../lib/img';
+import { people } from '../../data/site';
+const [intro, choose] = people.careerIntro;
+---
+<Base title="Career choices and verticals" description="Twenty career paths at Flemingo International, from procurement, operations and luxury to logistics, marketing, finance and information systems, and the qualities we look for in candidates.">
+  <PageHead
+    title="Twenty career paths."
+    lead={intro}
+    crumbs={[{ label: 'People', href: '/people/working-at-flemingo' }, { label: 'Career choices and verticals' }]}
+    image={pic('convenience')}
+    alt="A convenience and gifts store with food, sweets and toys on tidy shelves"
+  />
+
+  <section class="section cv" data-nav-theme="light" aria-labelledby="paths-title">
+    <div class="wrap">
+      <div class="cv__head">
+        <h2 class="h2" id="paths-title" data-split>Career verticals.</h2>
+        <p class="lead" data-reveal>{choose}</p>
+      </div>
+      <ul class="cv__paths" data-reveal>
+        {people.verticals.map((v) => <li>{v}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section night" data-nav-theme="dark" aria-labelledby="look-title">
+    <div class="wrap cv__look">
+      <div class="cv__lhead">
+        <h2 class="h2" id="look-title" data-split>What we look for.</h2>
+        <p class="lead" data-reveal>Flemingo attracts and develops the right candidates with endless opportunities to grow. Our most successful candidates share these traits and skills.</p>
+      </div>
+      <ul class="rows cv__q" data-stagger>
+        {people.qualities.map((q) => <li data-reveal>{q}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" data-nav-theme="light" aria-labelledby="open-title">
+    <div class="wrap cv__open">
+      <div class="cv__ohead">
+        <h2 class="h2" id="open-title" data-split>Current openings.</h2>
+        <a class="link link--red" href="/people/career-opportunities#apply" data-reveal>Send your CV <Icon name="arrow" /></a>
+      </div>
+      <Openings />
+    </div>
+  </section>
+
+  <More group="People" current="/people/career-choices-verticals" title="More about working with us" />
+</Base>
+
+<style>
+  .cv__head, .cv__lhead { display: grid; gap: 1.4rem 4rem; align-items: end; margin-bottom: clamp(3rem, 6vw, 5rem); }
+  .cv__head .h2 { max-width: 9ch; }
+  @media (min-width: 960px) { .cv__head { grid-template-columns: 7fr 5fr; } }
+  .cv__paths { list-style: none; columns: 2; column-gap: var(--gap); border-top: 1px solid var(--line); padding-top: clamp(1.6rem, 3vw, 2.6rem); }
+  .cv__paths li { break-inside: avoid; font: 300 clamp(1.35rem, 0.9rem + 1.7vw, 2.5rem)/1.3 var(--f-display); letter-spacing: -0.03em; padding-block: 0.15em; }
+  @media (min-width: 760px) { .cv__paths { columns: 3; } }
+  @media (min-width: 1200px) { .cv__paths { columns: 4; } }
+
+  .cv__look { display: grid; gap: 1rem; }
+  .cv__lhead .h2 { max-width: 8ch; }
+  .cv__q li { padding: 1.2rem 0; font: 300 var(--t-h3)/1.25 var(--f-display); letter-spacing: -0.02em; }
+  @media (min-width: 1000px) {
+    .cv__look { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .cv__lhead { grid-column: 1 / span 5; align-self: start; align-items: start; position: sticky; top: calc(var(--nav-h) + 2rem); margin-bottom: 0; }
+    .cv__q { grid-column: 7 / span 6; }
+  }
+
+  .cv__ohead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; margin-bottom: 2.2rem; }
+</style>

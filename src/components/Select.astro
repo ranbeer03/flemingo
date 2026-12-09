@@ -1,0 +1,19 @@
+---
+// A designed listbox that submits like a select (hidden input). Keyboard: arrows, Home/End, type-ahead, Enter, Esc.
+import Icon from './Icon.astro';
+interface Props { name: string; label: string; options: string[]; placeholder?: string; required?: boolean; value?: string; hint?: string; id?: string }
+const { name, label, options, placeholder = 'Choose', required = false, value = '', hint, id = `sel-${name}` } = Astro.props;
+---
+<div class="field" data-select data-field>
+  <span class="field__label" id={`${id}-label`}>{label}{required && <span class="field__req" aria-hidden="true"> *</span>}</span>
+  <input type="hidden" name={name} value={value} data-select-input data-required={required ? '' : undefined} />
+  <button type="button" class="select__btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby={`${id}-label ${id}-value`} aria-describedby={`${id}-err`} data-select-btn>
+    <span id={`${id}-value`} class:list={['select__value', { 'is-empty': !value }]} data-select-value>{value || placeholder}</span>
+    <Icon name="chevron" />
+  </button>
+  <ul class="select__list" role="listbox" aria-labelledby={`${id}-label`} tabindex="-1" hidden data-select-list>
+    {options.map((o, i) => <li role="option" id={`${id}-o${i}`} data-value={o} aria-selected={o === value ? 'true' : 'false'}>{o}<Icon name="check" /></li>)}
+  </ul>
+  {hint && <p class="field__hint">{hint}</p>}
+  <p class="field__error" id={`${id}-err`} data-error hidden></p>
+</div>

@@ -1,0 +1,85 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { Picture } from 'astro:assets';
+import More from '../_more.astro';
+import { pic, photo, widthsFor } from '../../lib/img';
+import { company } from '../../data/site';
+const [music, educate, ...more] = company.csr;
+const meta = (p: { place: string; years: string | null }) => [p.place, p.years].filter(Boolean).join(' · ');
+---
+<Base title="CSR" description="The Flemingo Foundation, Flemingo's CSR arm: music education with The Music Project, Educate to Protect in Sri Lanka, Project Inspire with SOS Children's Villages in Chennai, and a school computer lab in Mumbai.">
+  <PageHead
+    title="The Flemingo Foundation."
+    lead="Flemingo’s CSR arm works with local partners on children’s education, music and protection in Sri Lanka and India."
+    crumbs={[{ label: 'Company', href: '/the-company/overview' }, { label: 'CSR' }]}
+    image={pic('csr-educate-to-protect')}
+    alt="A police officer talks with schoolchildren in a classroom"
+  />
+
+  <section class="section csr" data-nav-theme="light" aria-label="Programmes">
+    <div class="wrap">
+      <article class="csr__item csr__item--music" aria-labelledby="csr-music">
+        <div>
+          <h2 class="csr__title" id="csr-music" data-split>{music.title}</h2>
+          <p class="csr__meta">{meta(music)}</p>
+        </div>
+        <div class="prose csr__prose" data-stagger>{music.text.map((t) => <p data-reveal>{t}</p>)}</div>
+      </article>
+
+      <article class="csr__item csr__item--educate" aria-labelledby="csr-educate">
+        <div class="csr__text">
+          <h2 class="csr__title" id="csr-educate" data-split>{educate.title}</h2>
+          <p class="csr__meta">{meta(educate)}</p>
+          <div class="prose" data-stagger>{educate.text.map((t) => <p data-reveal>{t}</p>)}</div>
+        </div>
+        <figure class="csr__pair">
+          <div class="frame csr__big" data-rise><Picture src={photo('csr-educate-to-protect')} alt="A police officer with a microphone talking with schoolchildren in a classroom" formats={['avif', 'webp']} widths={widthsFor(photo('csr-educate-to-protect'), [640, 960])} sizes="(min-width: 960px) 44vw, 100vw" loading="lazy" /></div>
+          <div class="frame csr__small" data-rise><Picture src={photo('csr-children-drawing')} alt="A child in a classroom holding an illustrated leaflet about child abuse" formats={['avif', 'webp']} widths={widthsFor(photo('csr-children-drawing'), [320, 640])} sizes="(min-width: 960px) 18vw, 40vw" loading="lazy" /></div>
+          <figcaption class="cap">Flemingo Foundation, Sri Lanka.</figcaption>
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <section class="section night" data-nav-theme="dark" aria-label="More programmes">
+    <div class="wrap csr__more" data-stagger>
+      {more.map((p, i) => (
+        <article class="csr__card" data-reveal aria-labelledby={`csr-more-${i}`}>
+          <h2 class="csr__title csr__title--sm" id={`csr-more-${i}`}>{p.title}</h2>
+          <p class="csr__meta">{meta(p)}</p>
+          {p.text.map((t) => <p class="csr__body">{t}</p>)}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <More group="Company" current="/the-company/csr" title="More about the company" />
+</Base>
+
+<style>
+  .csr__item { display: grid; gap: 2.4rem; }
+  .csr__item + .csr__item { margin-top: clamp(5rem, 10vw, 10rem); }
+  .csr__title { font: 300 var(--t-h2)/1 var(--f-display); letter-spacing: -0.045em; max-width: 14ch; }
+  .csr__title--sm { font-size: clamp(1.9rem, 1.3rem + 1.8vw, 3rem); }
+  .csr__meta { margin: 1.2rem 0 1.8rem; display: inline-flex; align-items: center; gap: 0.6rem; font-size: var(--t-small); color: var(--ink-2); }
+  .csr__meta::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--red); flex: none; }
+  .night .csr__meta { color: var(--mist); }
+  .csr__text .prose, .csr__prose { color: var(--ink-2); }
+  .csr__pair { position: relative; margin: 0; padding-bottom: 0; }
+  .csr__big { aspect-ratio: 3 / 2; }
+  .csr__small { position: relative; width: 42%; aspect-ratio: 1; margin: -22% 0 0 auto; box-shadow: 0 30px 60px -30px rgb(20 17 20 / 0.45); }
+  .csr__pair .cap { max-width: 50%; margin-top: -2.6rem; }
+  .csr__more { display: grid; gap: 4rem var(--gap); }
+  .csr__card { border-top: 1px solid var(--line-night); padding-top: 2rem; }
+  .csr__body { color: var(--mist); max-width: 52ch; }
+  @media (min-width: 960px) {
+    .csr__item { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
+    .csr__item--music { align-items: start; }
+    .csr__item--music > div:first-child { grid-column: 1 / span 6; }
+    .csr__prose { grid-column: 7 / span 6; padding-top: 0.6rem; }
+    .csr__item--educate .csr__text { grid-column: 1 / span 5; grid-row: 1; }
+    .csr__pair { grid-column: 7 / span 6; grid-row: 1; }
+    .csr__more { grid-template-columns: 1fr 1fr; column-gap: clamp(2rem, 6vw, 6rem); }
+  }
+</style>

@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Frame from '../../components/Frame.astro';
+import Icon from '../../components/Icon.astro';
+import { pic } from '../../lib/img';
+import { storeFormats } from '../../data/site';
+
+const look: Record<string, { img: string; alt: string; ratio: string; v: string }> = {
+  'Duty free': { img: 'luxury-hall', alt: 'A Flemingo duty free hall, a long walkway lined with lit whisky and fragrance displays', ratio: '4 / 5', v: 'portrait' },
+  'Diplomatic duty free': { img: 'diplomatic', alt: 'A diplomatic duty free store with Tissot and ck watch cases', ratio: '3 / 2', v: 'card' },
+  'Duty paid': { img: 'convenience', alt: 'A convenience and gifts store with food, sweets and toys on tidy shelves', ratio: '3 / 2', v: 'night' },
+  Boutique: { img: 'bright-boutique', alt: 'A bright boutique with jewellery cases, sunglasses and leather goods', ratio: '4 / 5', v: 'boutique' },
+  'Food and beverage': { img: 'coffee-corner', alt: 'A Coffee Corner counter with pendant lights and a pastry case', ratio: '21 / 9', v: 'pano' },
+};
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z]+/g, '-');
+// Named facts from the store texts, set large beside them.
+const extra: Record<string, string[]> = {
+  'Duty paid': ['Starter', 'Xpress', 'Xpress Book'],
+  Boutique: ['Paris', 'London', 'Milan', 'New York'],
+};
+---
+<Base title="Our stores" description="Flemingo's store formats: duty free at airports and seaports, diplomatic duty free, the duty paid brands Starter, Xpress and Xpress Book, fashion boutiques, and food and beverage.">
+  <PageHead
+    title="A store for every traveller."
+    lead="Every Flemingo store is planned for the travellers who pass through it, and stocked for the trends of the place."
+    crumbs={[{ label: 'Business', href: '/our-business' }, { label: 'Our stores' }]}
+    image={pic('liquor-hall')}
+    alt="A fragrance gondola in front of lit liquor walls in a Flemingo duty free store"
+    position="center 40%"
+  />
+
+  <nav class="st-index" aria-label="Store formats" data-nav-theme="light">
+    <ul class="wrap st-index__list" data-stagger>
+      {storeFormats.map((f) => <li data-reveal><a href={`#${slug(f.name)}`}>{f.name}</a></li>)}
+    </ul>
+  </nav>
+
+  {storeFormats.map((f) => {
+    const l = look[f.name];
+    const night = l.v === 'night';
+    return (
+      <section id={slug(f.name)} class:list={['st', `st--${l.v}`, { night }]} data-nav-theme={night ? 'dark' : 'light'} aria-labelledby={`st-${slug(f.name)}`}>
+        <div class="wrap st__grid">
+          <Frame src={pic(l.img)} alt={l.alt} ratio={l.ratio} sizes={l.v === 'pano' ? '(min-width: 1520px) 1520px, 100vw' : '(min-width: 960px) 58vw, 100vw'} reveal={l.v === 'pano' ? 'gate' : 'rise'} parallax={0.1} class="st__img" />
+          <div class:list={['st__text', { card: l.v === 'card' }]} data-reveal={l.v === 'card' ? '' : undefined}>
+            <h2 class="st__name" id={`st-${slug(f.name)}`} data-split={l.v === 'card' ? undefined : ''}>{f.name}</h2>
+            <p class="st__body" data-reveal={l.v === 'card' ? undefined : ''}>{f.text}</p>
+            {extra[f.name] && (
+              <ul class="st__names" data-stagger>
+                {extra[f.name].map((n) => <li data-reveal>{n}</li>)}
+              </ul>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="section st-next stone" data-nav-theme="light" aria-labelledby="st-next-title">
+    <div class="wrap st-next__grid">
+      <h2 class="h2" id="st-next-title" data-split>See what is on the shelves.</h2>
+      <div class="st-next__side" data-reveal>
+        <p class="lead">Spirits, fragrance, beauty, watches, fashion and confectionery, from the most economical to the most luxurious.</p>
+        <div class="st-next__actions">
+          <a class="btn" href="/product-service/our-brands">Every brand, A to Z <Icon name="arrow" /></a>
+          <a class="link" href="/our-business">All formats <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* the index: five formats, one line */
+  .st-index { padding-bottom: clamp(1rem, 2vw, 2rem); }
+  .st-index__list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .st-index a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 1.15rem; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); text-decoration: none; font-weight: 500; transition: background-color 0.25s, color 0.25s; }
+  @media (hover: hover) { .st-index a:hover { background: var(--ink); color: var(--porcelain); } }
+
+  .st { padding-block: clamp(4rem, 3rem + 5vw, 8.5rem); scroll-margin-top: var(--nav-h); }
+  .st.night { padding-block: var(--section); }
+  .st__grid { display: grid; gap: 2.4rem; align-items: center; }
+  .st__text { display: grid; gap: 1.3rem; align-content: start; }
+  .st__name { font: 300 clamp(2.4rem, 1.4rem + 3.2vw, 4.6rem)/0.98 var(--f-display); letter-spacing: -0.045em; max-width: 11ch; }
+  .st__body { color: var(--ink-2); max-width: 46ch; }
+  .night .st__body { color: var(--mist); }
+  .st__names { list-style: none; display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; margin-top: 0.6rem; }
+  .st__names li { font: 300 clamp(1.6rem, 1.2rem + 1.4vw, 2.5rem)/1.15 var(--f-display); letter-spacing: -0.035em; }
+  .st__names li:not(:last-child)::after { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--red); margin-left: 1.4rem; vertical-align: 0.3em; }
+  .night .st__names li:not(:last-child)::after { background: var(--red-glow); }
+
+  /* card: the words on a white panel that overlaps the photograph's edge */
+  .st--card .st__text.card { position: relative; z-index: 2; margin: -4rem 1rem 0; }
+  .st--card .st__name { font-size: clamp(2rem, 1.4rem + 2vw, 3.2rem); }
+
+  @media (max-width: 959px) {
+    .st--portrait :global(.st__img), .st--boutique :global(.st__img) { width: 82%; }
+    .st--boutique :global(.st__img) { margin-left: auto; }
+    .st--pano :global(.st__img .frame) { aspect-ratio: 3 / 2 !important; }
+  }
+  @media (min-width: 960px) {
+    .st__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .st--portrait .st__grid :global(.st__img) { grid-column: 1 / span 5; }
+    .st--portrait .st__text { grid-column: 7 / span 5; }
+    .st--card .st__grid { align-items: end; }
+    .st--card .st__grid :global(.st__img) { grid-column: 4 / span 9; grid-row: 1; }
+    .st--card .st__text.card { grid-column: 1 / span 5; grid-row: 1; margin: 0 0 -3.5rem; }
+    .st--night .st__grid :global(.st__img) { grid-column: 1 / span 7; }
+    .st--night .st__text { grid-column: 9 / span 4; }
+    .st--boutique .st__grid :global(.st__img) { grid-column: 8 / span 4; grid-row: 1; }
+    .st--boutique .st__text { grid-column: 1 / span 6; grid-row: 1; }
+    .st--boutique .st__name { font-size: clamp(3rem, 1.4rem + 4.4vw, 6rem); }
+    .st--pano .st__grid { row-gap: 3rem; align-items: start; }
+    .st--pano .st__grid :global(.st__img) { grid-column: 1 / -1; }
+    .st--pano .st__text { grid-column: 1 / -1; grid-template-columns: subgrid; }
+    .st--pano .st__name { grid-column: 1 / span 6; }
+    .st--pano .st__body { grid-column: 8 / span 5; align-self: end; }
+  }
+  .st--card { padding-bottom: clamp(6rem, 4rem + 6vw, 11rem); }
+
+  .st-next__grid { display: grid; gap: 1.6rem 4rem; align-items: end; }
+  .st-next__grid .h2 { max-width: 11ch; }
+  .st-next__side { display: grid; gap: 1.6rem; }
+  .st-next__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.8rem; }
+  @media (min-width: 960px) { .st-next__grid { grid-template-columns: 7fr 5fr; } }
+</style>

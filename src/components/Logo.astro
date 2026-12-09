@@ -1,0 +1,34 @@
+---
+// Flemingo's original logo, as vectors: grey FLEMIN, red G, the gradient globe with its grid and the flamingo, red strapline.
+// Colours come from CSS so the same mark works on porcelain and on night:
+//   --logo-word (default logo grey), --logo-g (brand red), --logo-tag (brand red).
+import { origBox, origWord, origG, origTag, origGlobe } from '../lib/logo-original';
+import { birdPath } from '../lib/bird';
+interface Props { tagline?: boolean; class?: string; title?: string }
+const { tagline = true, class: cls = '', title } = Astro.props;
+const id = 'lg' + Math.random().toString(36).slice(2, 8);
+const g = origGlobe;
+const box = tagline ? origBox : origBox.replace(/(\S+)$/, '52');
+---
+<svg class:list={['logo', cls]} viewBox={box} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : 'true'} focusable="false">
+  <defs>
+    <radialGradient id={`${id}-s`} cx=".42" cy=".28" r=".75"><stop offset="0" stop-color="#F2414F" /><stop offset=".55" stop-color="#CC0725" /><stop offset="1" stop-color="#9C0519" /></radialGradient>
+    <clipPath id={`${id}-c`}><circle cx={g.cx} cy={g.cy} r={g.r} /></clipPath>
+  </defs>
+  <path class="logo-word" d={origWord} />
+  <path class="logo-g" d={origG} />
+  <g transform={g.transform} class="logo-mark">
+    <circle cx={g.cx} cy={g.cy} r={g.r} fill={`url(#${id}-s)`} />
+    <g clip-path={`url(#${id}-c)`}>
+      <path fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3.6" stroke-linecap="round" d={g.grat} />
+      <path fill="#fff" d={birdPath} class="logo-bird" />
+    </g>
+  </g>
+  {tagline && <path class="logo-tag" d={origTag} />}
+</svg>
+
+<style>
+  .logo-word { fill: var(--logo-word, #9a9b9e); transition: fill 0.45s var(--ease-out); }
+  .logo-g { fill: var(--logo-g, #cc0725); }
+  .logo-tag { fill: var(--logo-tag, #cc0725); transition: fill 0.45s var(--ease-out); }
+</style>

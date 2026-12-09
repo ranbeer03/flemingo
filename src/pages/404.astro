@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+
+const board = [
+  { to: 'Home', note: 'The duty free people', href: '/' },
+  { to: 'Know your allowance', note: 'What you can carry, by country', href: '/product-service/know-your-allowance' },
+  { to: 'Contact us', note: 'Dubai, Seeduwa, Navi Mumbai', href: '/contact-us' },
+];
+---
+<Base title="Page not found" description="This page is not on the board. Find your way home, check your duty free allowance or contact Flemingo." noFooterCta>
+  <section class="nf night" data-nav-theme="dark" aria-labelledby="nf-title">
+    <div class="wrap nf__grid">
+      <div class="nf__copy">
+        <h1 class="nf__title" id="nf-title">This flight is not on the board.</h1>
+        <p class="lead">The page you were looking for has moved, or never existed. These are boarding now.</p>
+      </div>
+      <div class="nf__board">
+        <p class="nf__head" aria-hidden="true"><span>Destination</span><span>Status</span></p>
+        <ul class="nf__rows">
+          {board.map((b) => (
+            <li>
+              <a href={b.href}>
+                <span class="nf__to">{b.to}</span>
+                <span class="nf__note">{b.note}</span>
+                <span class="nf__status">Boarding<Icon name="arrow" /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { min-height: 100svh; display: flex; align-items: center; padding-block: calc(var(--nav-h) + 3rem) 5rem; border-bottom: 1px solid var(--line-night); }
+  .nf__grid { display: grid; gap: 3.5rem; }
+  .nf__copy { display: grid; gap: 1.6rem; align-content: start; }
+  .nf__title { font: 300 clamp(2.4rem, 1.3rem + 3.6vw, 4.8rem)/1 var(--f-display); letter-spacing: -0.045em; max-width: 15ch; }
+  .nf__head { display: flex; justify-content: space-between; font-size: var(--t-micro); color: var(--mist); padding-bottom: 0.8rem; border-bottom: 1px solid var(--porcelain); }
+  .nf__rows { list-style: none; }
+  .nf__rows li { border-bottom: 1px solid var(--line-night); }
+  .nf__rows a { display: grid; grid-template-columns: 1fr auto; gap: 0.2rem 1.5rem; align-items: center; padding: 1.3rem 0; min-height: 64px; text-decoration: none; }
+  .nf__to { font: 300 clamp(1.5rem, 1.2rem + 1vw, 2.1rem)/1.1 var(--f-display); letter-spacing: -0.03em; transition: color 0.25s; }
+  .nf__note { grid-column: 1; font-size: var(--t-small); color: var(--mist); }
+  .nf__status { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--t-small); font-weight: 500; color: var(--red-glow); }
+  .nf__status :global(svg) { width: 18px; height: 18px; transition: transform 0.4s var(--ease-out); }
+  @media (hover: hover) { .nf__rows a:hover .nf__to { color: var(--red-glow); } .nf__rows a:hover .nf__status :global(svg) { transform: translateX(4px); } }
+  @media (min-width: 1000px) {
+    .nf__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; }
+    .nf__copy { grid-column: 1 / span 7; }
+    .nf__board { grid-column: 9 / span 4; }
+  }
+</style>

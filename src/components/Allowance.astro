@@ -1,0 +1,106 @@
+---
+// The live slip: choose a destination and the slip fills with its customs allowance.
+import allowances from '../data/allowances.json';
+import Icon from './Icon.astro';
+interface Props { initial?: string; id?: string }
+const { initial = 'India', id = 'allow' } = Astro.props;
+const first = allowances.find((a) => a.country === initial) ?? allowances[0];
+const fmt = (v: string) => v.replace(/^or\s+/i, '');
+const isOr = (v: string) => /^or\s+/i.test(v);
+---
+<div class="pass" data-allow data-initial={first.country}>
+  <div class="pass__stub">
+    <p class="pass__brand"><img src="/brand/flemingo-mark.svg" alt="" width="22" height="22" /> Allowance pass</p>
+    <div class="pass__pick">
+      <p class="pass__label" id={`${id}-label`}>Flying to</p>
+      <div class="lb" data-lb>
+        <button class="lb__btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby={`${id}-label ${id}-value`} data-lb-btn>
+          <span id={`${id}-value`} data-lb-value>{first.country}</span>
+          <Icon name="chevron" />
+        </button>
+        <div class="lb__pop" data-lb-pop hidden>
+          <div class="lb__search">
+            <Icon name="search" />
+            <input type="text" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Type a country" aria-label="Filter countries" role="combobox" aria-expanded="true" aria-controls={`${id}-list`} aria-autocomplete="list" data-lb-input />
+          </div>
+          <ul class="lb__list" role="listbox" id={`${id}-list`} aria-labelledby={`${id}-label`} tabindex="-1" data-lb-list>
+            {allowances.map((a, i) => (
+              <li role="option" id={`${id}-opt-${i}`} data-value={a.country} aria-selected={a.country === first.country ? 'true' : 'false'}>{a.country}<Icon name="check" /></li>
+            ))}
+          </ul>
+          <p class="lb__empty" data-lb-empty hidden>No allowance on file for that country yet.</p>
+        </div>
+      </div>
+      <noscript><p>Every country is listed on <a href="/product-service/know-your-allowance#all">Know your allowance</a>.</p></noscript>
+    </div>
+    <div class="pass__destbox">
+      <p class="pass__label">Destination</p>
+      <p class="pass__dest" data-allow-dest>{first.country}</p>
+    </div>
+  </div>
+  <div class="pass__body" aria-live="polite">
+    <div class="pass__head"><span>Duty free allowance</span><span>Per adult traveller</span></div>
+    <dl class="pass__rows" data-allow-rows>
+      {first.rows.map(([k, v]) => (
+        <div class="pass__row"><dt>{k}</dt><dd>{isOr(v) && <span class="allow__or">or </span>}{fmt(v)}</dd></div>
+      ))}
+    </dl>
+    <p class="pass__foot">As published on our previous site. Allowances change, so check with the customs authority of your destination before you fly.</p>
+  </div>
+  <script type="application/json" data-allow-data set:html={JSON.stringify(allowances)} />
+</div>
+
+<style>
+  .pass { --notch: var(--stone); position: relative; display: grid; background: #fff; border-radius: 26px; box-shadow: 0 40px 90px -50px rgb(20 17 20 / 0.45); }
+  .pass__stub { position: relative; display: grid; gap: 1.6rem; align-content: space-between; padding: clamp(1.5rem, 3vw, 2.4rem); background: var(--red); color: #fff; border-radius: 26px 26px 0 0; }
+  .pass__brand { display: flex; align-items: center; gap: 0.55rem; font: 500 var(--t-small)/1 var(--f-text); }
+  .pass__brand img { width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+  .pass__label { font-size: var(--t-micro); color: #fff; margin-bottom: 0.5rem; }
+  .pass__dest { font: 300 clamp(2rem, 1.4rem + 2.4vw, 3.4rem)/1 var(--f-display); letter-spacing: -0.04em; }
+  :global(html.motion) .pass__dest.is-new { animation: dest-in 0.6s var(--ease-out) both; }
+  @keyframes dest-in { from { opacity: 0; translate: 20px 0; } }
+  .pass__body { position: relative; padding: clamp(1.5rem, 3vw, 2.4rem); display: grid; gap: 1rem; align-content: start; }
+  .pass__body::before, .pass__body::after { content: ''; position: absolute; width: 28px; height: 28px; border-radius: 50%; background: var(--notch); }
+  .pass__body::before { left: -14px; top: -14px; }
+  .pass__body::after { right: -14px; top: -14px; }
+  .pass__head { display: flex; justify-content: space-between; gap: 1rem; font-size: var(--t-micro); color: var(--ink-2); padding-bottom: 0.8rem; border-bottom: 1px dashed rgb(20 17 20 / 0.25); }
+  .pass__head span:first-child { color: var(--ink); font-weight: 600; }
+  .pass__rows { margin: 0; }
+  .pass__row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem; align-items: baseline; padding: 0.78rem 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .pass__row dt { color: var(--ink-2); }
+  .pass__row dd { margin: 0; text-align: right; font-weight: 500; font-size: 1.08rem; }
+  .pass__row:last-child { border-bottom: 0; }
+  .allow__or { font-weight: 400; color: var(--ink-2); font-size: var(--t-small); }
+  :global(html.motion) .pass__row.is-new { animation: row-in 0.55s var(--ease-copy) both; animation-delay: var(--d, 0s); }
+  @keyframes row-in { from { opacity: 0; translate: 0 8px; } }
+  .pass__foot { font-size: var(--t-micro); color: var(--ink-2); line-height: 1.5; padding-top: 0.8rem; border-top: 1px dashed rgb(20 17 20 / 0.25); }
+  @media (min-width: 760px) {
+    .pass { grid-template-columns: minmax(15rem, 0.85fr) 1.15fr; }
+    .pass__stub { border-radius: 26px 0 0 26px; }
+    .pass__body::before { left: -14px; top: -14px; }
+    .pass__body::after { left: -14px; right: auto; top: auto; bottom: -14px; }
+  }
+
+  .lb { position: relative; }
+  .lb__btn { width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 1rem 0 1.2rem; background: #fff; color: var(--ink); border: 0; border-radius: 14px; cursor: pointer; font: 500 1.15rem/1 var(--f-text); text-align: left; transition: box-shadow 0.25s; }
+  .lb__btn :global(svg) { width: 20px; height: 20px; color: var(--red); transition: transform 0.3s var(--ease-out); flex: none; }
+  .lb__btn[aria-expanded='true'] :global(svg) { transform: rotate(180deg); }
+  @media (hover: hover) { .lb__btn:hover { box-shadow: 0 0 0 4px rgb(255 255 255 / 0.35); } }
+  .lb__btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .lb__pop { position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 20; background: #fff; color: var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 0 30px 60px -16px rgb(20 17 20 / 0.4); }
+  .lb__pop[data-open] { animation: pop-in 0.28s var(--ease-out); }
+  .lb__search { display: flex; align-items: center; gap: 0.6rem; padding: 0 1rem; border-bottom: 1px solid var(--line); }
+  .lb__search :global(svg) { width: 18px; height: 18px; color: var(--ink-2); flex: none; }
+  .lb__search input { width: 100%; min-height: 52px; border: 0; background: none; font: 400 1.0625rem var(--f-text); color: var(--ink); outline: none; }
+  .lb__list { list-style: none; max-height: min(300px, 44vh); overflow-y: auto; overscroll-behavior: contain; padding: 6px; }
+  .lb__list li { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 0.9rem; border-radius: 10px; cursor: pointer; }
+  .lb__list li :global(svg) { width: 18px; height: 18px; color: var(--red); opacity: 0; }
+  .lb__list li[aria-selected='true'] { font-weight: 600; }
+  .lb__list li[aria-selected='true'] :global(svg) { opacity: 1; }
+  .lb__list li.is-active { background: var(--porcelain); }
+  .lb__empty { padding: 1rem; color: var(--ink-2); font-size: var(--t-small); }
+</style>
+
+<script>
+  import '../scripts/allowance.ts';
+</script>

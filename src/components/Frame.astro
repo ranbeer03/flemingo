@@ -1,0 +1,18 @@
+---
+// A photograph in a deliberate frame. Reveal: gate (opens from the centre line) or rise (from the foot). The photograph drifts in its frame (parallax, 0 to switch off).
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { widthsFor } from '../lib/img';
+interface Props { src: ImageMetadata; alt: string; ratio?: string; sizes?: string; reveal?: 'gate' | 'rise' | 'none'; eager?: boolean; parallax?: number; caption?: string; class?: string; position?: string; style?: string }
+const { src, alt, ratio, sizes = '(min-width: 900px) 50vw, 100vw', reveal = 'rise', eager = false, parallax = 0.12, caption, class: cls = '', position = 'center', style = '' } = Astro.props;
+---
+<figure class:list={['frame-wrap', cls]} style={style}>
+  <div class="frame" data-gate={reveal === 'gate' ? '' : undefined} data-rise={reveal === 'rise' ? '' : undefined} style={ratio ? `aspect-ratio:${ratio}` : undefined}>
+    <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={widthsFor(src)} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" style={`object-position:${position}`} data-parallax={parallax || undefined} />
+  </div>
+  {caption && <figcaption class="cap">{caption}</figcaption>}
+</figure>
+<style>
+  .frame-wrap { margin: 0; }
+  .frame-wrap:not(:has(.cap)) .frame { height: 100%; }
+</style>

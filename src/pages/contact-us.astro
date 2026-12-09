@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Select from '../components/Select.astro';
+import Icon from '../components/Icon.astro';
+import { offices, site } from '../data/site';
+const tel = (p: string) => 'tel:' + p.replace(/[^+\d]/g, '');
+const topics = ['A concession or tender (airport, seaport, border)', 'Cruise or inflight retail', 'Brand partnership or supply', 'Diplomatic or UN supply', 'Press and media', 'Careers', 'Something else'];
+---
+<Base title="Contact us" description="Contact Flemingo International: head office in the Jebel Ali Free Zone, Dubai, regional head office in Seeduwa, Sri Lanka, and our India office in Navi Mumbai." noFooterCta noFooterOffices>
+  <PageHead
+    title="Talk to the duty free people."
+    lead="Landlords, airlines, cruise lines, brand partners, travellers and the press: write to us, or call the office nearest you."
+    crumbs={[{ label: 'Contact us' }]}
+  />
+
+  <section class="section ct" data-nav-theme="light">
+    <div class="wrap ct__grid">
+      <div class="ct__offices" data-stagger>
+        {offices.map((o) => (
+          <article class="ct__office" data-reveal>
+            <p class="ct__code" aria-hidden="true">{o.code}</p>
+            <div>
+              <p class="ct__role">{o.role}</p>
+              <h2 class="h3">{o.city}, {o.country}</h2>
+              <address>{o.lines.map((l) => <span>{l}</span>)}</address>
+              <ul class="ct__phones">
+                {o.phone.map((p) => <li><a class="ct__tel" href={tel(p)}>{p}</a></li>)}
+                <li class="ct__fax">Fax {o.fax}</li>
+              </ul>
+            </div>
+          </article>
+        ))}
+        <div class="ct__social" data-reveal>
+          <p class="ct__role">Follow Flemingo</p>
+          <ul>{site.social.map((s) => <li><a class="link" href={s.href} target="_blank" rel="noopener">{s.label}</a></li>)}</ul>
+        </div>
+      </div>
+
+      <div class="ct__formwrap" id="enquiry">
+        <form class="form card ct__form" data-form="Website enquiry" data-done="Your enquiry is with our Dubai head office, and the right team will come back to you." method="post" novalidate>
+          <div class="ct__formhead"><h2 class="h3">Send an enquiry</h2><p class="label">Answered from our Dubai head office</p></div>
+          <div class="form__row form__row--2">
+            <div class="field" data-field>
+              <label class="field__label" for="c-name">Name<span class="field__req" aria-hidden="true"> *</span></label>
+              <input id="c-name" name="name" autocomplete="name" required aria-describedby="c-name-err" />
+              <p class="field__error" id="c-name-err" data-error hidden></p>
+            </div>
+            <div class="field" data-field>
+              <label class="field__label" for="c-org">Company or organisation</label>
+              <input id="c-org" name="organisation" autocomplete="organization" />
+              <p class="field__error" data-error hidden></p>
+            </div>
+          </div>
+          <div class="form__row form__row--2">
+            <div class="field" data-field>
+              <label class="field__label" for="c-email">Email<span class="field__req" aria-hidden="true"> *</span></label>
+              <input id="c-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="c-email-err" />
+              <p class="field__error" id="c-email-err" data-error hidden></p>
+            </div>
+            <div class="field" data-field>
+              <label class="field__label" for="c-phone">Phone</label>
+              <input id="c-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" />
+              <p class="field__error" data-error hidden></p>
+            </div>
+          </div>
+          <Select name="topic" label="What is it about?" options={topics} required placeholder="Choose a topic" />
+          <div class="field" data-field>
+            <label class="field__label" for="c-msg">Message<span class="field__req" aria-hidden="true"> *</span></label>
+            <textarea id="c-msg" name="message" required rows="6" aria-describedby="c-msg-err c-msg-hint"></textarea>
+            <p class="field__hint" id="c-msg-hint">For a concession, tell us the location, the space and the timeline.</p>
+            <p class="field__error" id="c-msg-err" data-error hidden></p>
+          </div>
+          <div class="form__foot">
+            <button class="btn" type="submit" disabled>Send enquiry <Icon name="arrow" /></button>
+            <p class="form__note">We use your details only to answer this enquiry. See our <a href="/privacy-policy">privacy policy</a>.</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ct__grid { display: grid; gap: 4rem; align-items: start; }
+  @media (min-width: 1000px) { .ct__grid { grid-template-columns: 5fr 7fr; gap: 6rem; } .ct__formwrap { position: sticky; top: calc(var(--nav-h) + 1.5rem); } }
+  .ct__offices { display: grid; }
+  .ct__office { display: grid; grid-template-columns: auto 1fr; gap: 1.4rem; padding: 2rem 0; border-top: 1px solid var(--line); }
+  .ct__code { font: 300 2.4rem/1 var(--f-display); letter-spacing: -0.04em; color: var(--red); min-width: 4.2rem; }
+  .ct__role { font-size: var(--t-micro); color: var(--ink-2); margin-bottom: 0.4rem; }
+  .ct__office address { font-style: normal; display: grid; color: var(--ink-2); margin: 0.7rem 0 0.6rem; line-height: 1.55; }
+  .ct__phones { list-style: none; display: grid; }
+  .ct__tel { display: inline-flex; align-items: center; min-height: 40px; font-weight: 500; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .ct__tel:hover { color: var(--red-ink); }
+  .ct__fax { color: var(--ink-2); font-size: var(--t-small); }
+  .ct__social { padding: 2rem 0; border-top: 1px solid var(--line); }
+  .ct__social ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
+  .ct__formhead { display: grid; gap: 0.4rem; margin-bottom: 0.4rem; }
+  @media (max-width: 520px) { .ct__office { grid-template-columns: 1fr; gap: 0.6rem; } }
+</style>
+
+<script>
+  import '../scripts/forms.ts';
+</script>

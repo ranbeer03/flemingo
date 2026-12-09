@@ -1,0 +1,37 @@
+---
+// Current openings as hairline rows; each row is the way into that role's apply page.
+import Icon from '../../../components/Icon.astro';
+import { people } from '../../../data/site';
+interface Props { except?: string }
+const { except } = Astro.props;
+const roles = people.openings.filter((o) => o.code !== except);
+---
+<ul class="rows op" data-stagger>
+  {roles.map((o) => (
+    <li data-reveal>
+      <a class="op__row" href={`/people/career-opportunities/${o.code}`}>
+        <span class="op__title">{o.title}</span>
+        <span class="op__meta"><span class="tnum">{o.code}</span><span>{o.city}, {o.country}</span></span>
+        <span class="op__apply">Apply<Icon name="arrow" /></span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .op { container-type: inline-size; }
+  .op__row { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 1.5rem; align-items: center; padding: 1.4rem 0; min-height: 44px; text-decoration: none; }
+  .op__title { font: 300 clamp(1.5rem, 1.1rem + 1.2vw, 2.2rem)/1.1 var(--f-display); letter-spacing: -0.03em; transition: color 0.25s; }
+  .op__meta { grid-column: 1; display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; font-size: var(--t-small); color: var(--ink-2); }
+  .op__apply { grid-column: 2; grid-row: 1 / span 2; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500; color: var(--red-ink); }
+  .op__apply :global(svg) { width: 20px; height: 20px; transition: transform 0.4s var(--ease-out); }
+  @media (hover: hover) {
+    .op__row:hover .op__title { color: var(--red-ink); }
+    .op__row:hover .op__apply :global(svg) { transform: translateX(4px); }
+  }
+  @container (min-width: 720px) {
+    .op__row { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto; }
+    .op__meta { grid-column: 2; }
+    .op__apply { grid-column: 3; grid-row: 1; }
+  }
+</style>

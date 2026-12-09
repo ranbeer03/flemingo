@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Frame from '../../components/Frame.astro';
+import Icon from '../../components/Icon.astro';
+import { pic } from '../../lib/img';
+import { site } from '../../data/site';
+
+const [goDutyFree, preorder] = site.preorder;
+const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+---
+<Base title="Pre-order" description="Reserve and collect: shop online for your favourite duty free products from home and collect them on your next trip abroad. Flemingo India pre-order and Go Duty Free.">
+  <PageHead
+    title="Reserve and collect."
+    lead="Shop online for your favourite duty free products from the convenience of your home and collect them during your next trip abroad to unlock exclusive offers and discounts."
+    crumbs={[{ label: 'Shop & travel', href: '/product-service/our-brands' }, { label: 'Pre-order' }]}
+  />
+
+  <section class="po" data-nav-theme="light" aria-labelledby="po-title">
+    <div class="wrap po__grid">
+      <Frame src={pic('int-preorder')} alt="A red shopping bag, a phone and a boarding pass on a table at an airport gate, an aircraft beyond the glass" ratio="3 / 2" sizes="(min-width: 960px) 72vw, 100vw" reveal="gate" parallax={0.1} eager class="po__img" />
+      <div class="po__panel card">
+        <h2 class="po__title" id="po-title">Flemingo India Pre-Order</h2>
+        <p class="po__strap">Your runway to hassle-free shopping.</p>
+        <ul class="po__links">
+          <li>
+            <a href={preorder.href} target="_blank" rel="noopener">
+              <span class="po__name">Go for pre-order</span>
+              <span class="po__host">{host(preorder.href)}</span>
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+          <li>
+            <a href={goDutyFree.href} target="_blank" rel="noopener">
+              <span class="po__name">{goDutyFree.label}</span>
+              <span class="po__host">{host(goDutyFree.href)}</span>
+              <Icon name="arrow-up-right" />
+            </a>
+          </li>
+        </ul>
+        <p class="po__note">Both open in a new tab.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section po-next stone" data-nav-theme="light" aria-labelledby="po-next-title">
+    <div class="wrap po-next__grid">
+      <h2 class="h2" id="po-next-title" data-split>Know what you can carry.</h2>
+      <div class="po-next__side" data-reveal>
+        <p class="lead">Duty free allowances depend on where you land. Choose your destination and see the limits for spirits, wine, tobacco and perfume.</p>
+        <div class="po-next__actions">
+          <a class="btn" href="/product-service/know-your-allowance">Know your allowance <Icon name="arrow" /></a>
+          <a class="link" href="/product-service/our-brands">Our brands <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .po { padding-bottom: var(--section); }
+  .po__grid { display: grid; }
+  .po__panel { position: relative; z-index: 2; display: grid; gap: 0.9rem; margin: -3.5rem 1rem 0; }
+  @media (max-width: 959px) { .po__grid :global(.po__img .frame) { aspect-ratio: 4 / 3 !important; } }
+  .po__title { font: 300 clamp(2rem, 1.4rem + 2vw, 3.2rem)/1 var(--f-display); letter-spacing: -0.04em; max-width: 12ch; }
+  .po__strap { font-size: var(--t-lead); color: var(--ink-2); }
+  .po__links { list-style: none; margin-top: 0.8rem; border-top: 1px solid var(--line); }
+  .po__links li { border-bottom: 1px solid var(--line); }
+  .po__links a { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 1rem; padding: 1.1rem 0; min-height: 64px; text-decoration: none; }
+  .po__name { font: 400 clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem)/1.2 var(--f-display); letter-spacing: -0.02em; transition: color 0.25s; }
+  .po__host { grid-column: 1; font-size: var(--t-small); color: var(--ink-2); }
+  .po__links a :global(svg) { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 24px; height: 24px; color: var(--red); transition: transform 0.4s var(--ease-out); }
+  @media (hover: hover) { .po__links a:hover .po__name { color: var(--red-ink); } .po__links a:hover :global(svg) { transform: translate(4px, -2px); } }
+  .po__note { font-size: var(--t-micro); color: var(--ink-2); }
+  @media (min-width: 960px) {
+    .po__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: center; }
+    .po__grid :global(.po__img) { grid-column: 1 / span 9; grid-row: 1; }
+    .po__panel { grid-column: 8 / span 5; grid-row: 1; margin: 8rem 0 0; }
+  }
+
+  .po-next__grid { display: grid; gap: 1.6rem 4rem; align-items: end; }
+  .po-next__grid .h2 { max-width: 10ch; }
+  .po-next__side { display: grid; gap: 1.6rem; }
+  .po-next__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.8rem; }
+  @media (min-width: 960px) { .po-next__grid { grid-template-columns: 7fr 5fr; } }
+</style>

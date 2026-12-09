@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import More from '../_more.astro';
+import { pic } from '../../lib/img';
+import { company } from '../../data/site';
+const [mission, ...missionMore] = company.mission;
+---
+<Base title="Mission and values" description="Flemingo's mission: to be the preferred travel retail and duty free operator for customers, landlords and investors. Our values: Passion, People, Agility, Trust and Integrity.">
+  <PageHead
+    title="Mission and values."
+    lead="What Flemingo sets out to be, and the five core values that hold us to international standards and consistency in business."
+    crumbs={[{ label: 'Company', href: '/the-company/overview' }, { label: 'Mission and values' }]}
+    image={pic('int-gulf-skyline')}
+    alt="A Gulf city skyline at blue hour, its towers reflected in still water"
+    image2={pic('watches')}
+    alt2="A TAG Heuer watch boutique with lit display cases"
+  />
+
+  <section class="section vv" data-nav-theme="light" aria-labelledby="mission-title">
+    <div class="wrap vv__grid">
+      <h2 class="h2 vv__h" id="mission-title" data-split>Our mission.</h2>
+      <p class="statement vv__mission" data-reveal>{mission}</p>
+      <ul class="vv__more" data-stagger>
+        {missionMore.map((m) => <li data-reveal>{m}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section night" data-nav-theme="dark" aria-labelledby="values-title">
+    <div class="wrap">
+      <div class="vv__vhead">
+        <h2 class="h2" id="values-title" data-split>Five core values.</h2>
+        <p class="lead" data-reveal>They help us keep to international standards, and to consistency, in every market we serve.</p>
+      </div>
+      <ul class="rows vv__values" data-stagger>
+        {company.values.map((v) => (
+          <li data-reveal>
+            <h3 class="vv__name">{v.name}</h3>
+            <p class="vv__line">{v.line}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <More group="Company" current="/the-company/vision-values" title="More about the company" />
+</Base>
+
+<style>
+  .vv__grid { display: grid; gap: 2rem; }
+  .vv__h { max-width: 8ch; }
+  .vv__mission { max-width: 26ch; }
+  .vv__more { list-style: none; display: grid; gap: 1.6rem 2.4rem; margin-top: 1.4rem; }
+  .vv__more li { border-top: 1px solid var(--line); padding-top: 1.1rem; color: var(--ink-2); max-width: 40ch; }
+  @media (min-width: 720px) { .vv__more { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1000px) {
+    .vv__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); row-gap: 3rem; }
+    .vv__h { grid-column: 1 / span 4; }
+    .vv__mission { grid-column: 5 / span 8; padding-top: 0.5rem; }
+    .vv__more { grid-column: 5 / span 8; margin-top: 1rem; }
+  }
+
+  .vv__vhead { display: grid; gap: 1.4rem 4rem; align-items: end; margin-bottom: clamp(3rem, 6vw, 5.5rem); }
+  @media (min-width: 960px) { .vv__vhead { grid-template-columns: 7fr 5fr; } }
+  .vv__values li { display: grid; gap: 0.4rem 4rem; padding: clamp(1.4rem, 2.6vw, 2.4rem) 0; align-items: baseline; }
+  .vv__name { font: 300 var(--t-h2)/1 var(--f-display); letter-spacing: -0.04em; }
+  .vv__line { color: var(--mist); font-size: var(--t-lead); line-height: 1.5; max-width: 34ch; }
+  @media (min-width: 960px) { .vv__values li { grid-template-columns: 7fr 5fr; } }
+</style>

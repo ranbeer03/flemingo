@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import privacy from '../data/privacy.json';
+
+const rows = (privacy as [string, string][]).slice(1);
+const [opening, ...intro] = rows.filter(([t]) => t === 'p').map(([, x]) => x.replace(/:-$/, ':'));
+const points = rows.filter(([t]) => t === 'li').map(([, x]) => x);
+---
+<Base title="Privacy policy" description="How Flemingo International collects, uses and protects the personal information you share through this website." noFooterCta>
+  <PageHead
+    title="Privacy policy."
+    lead="How we collect, use, communicate and protect the personal information you share with us through this website."
+    crumbs={[{ label: 'Privacy policy' }]}
+  />
+
+  <section class="section legal" data-nav-theme="light">
+    <div class="wrap legal__grid">
+      <p class="statement legal__open">{opening.split('. ')[0]}.</p>
+      <div class="legal__doc">
+        <div class="prose">
+          <p>{opening.split('. ').slice(1).join('. ')}</p>
+          {intro.map((x) => <p>{x}</p>)}
+          <ul class="legal__list">{points.map((x) => <li>{x}</li>)}</ul>
+        </div>
+        <p class="legal__other">See also our <a href="/terms-of-use">terms of use</a>, or <a href="/contact-us#enquiry">contact us</a> with a question about your information.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal { padding-top: 0; }
+  .legal__grid { display: grid; gap: 2.5rem var(--gap); border-top: 1px solid var(--line); padding-top: clamp(2.5rem, 5vw, 4rem); }
+  .legal__open { max-width: 14ch; }
+  .legal__doc { display: grid; gap: 3rem; }
+  .legal__list { list-style: none; display: grid; gap: 1.2em; padding-left: 1.4em; }
+  .legal__list li { position: relative; line-height: 1.75; }
+  .legal__list li::before { content: ''; position: absolute; left: -1.25em; top: 0.75em; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+  .legal__other { max-width: 64ch; padding-top: 1.6rem; border-top: 1px solid var(--line); color: var(--ink-2); }
+  @media (min-width: 1000px) {
+    .legal__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .legal__open { grid-column: 1 / span 4; position: sticky; top: calc(var(--nav-h) + 2rem); align-self: start; }
+    .legal__doc { grid-column: 5 / span 8; }
+  }
+</style>

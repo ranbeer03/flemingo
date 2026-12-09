@@ -1,0 +1,102 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import { Picture } from 'astro:assets';
+import { img } from '../../../lib/img';
+import press from '../../../data/press.json';
+import { day, iso, newestFirst } from '../_when';
+
+export function getStaticPaths() {
+  const all = newestFirst(press);
+  return all.map((p, i) => ({ params: { slug: p.slug }, props: { p, newer: all[i - 1] ?? null, older: all[i + 1] ?? null } }));
+}
+type P = (typeof press)[number];
+const { p, newer, older } = Astro.props as { p: P; newer: P | null; older: P | null };
+const sources = p.links.map((l) => l.source).join(', ');
+---
+<Base title={p.title} description={`${p.title}. ${p.place}, ${day(p.date)}.${sources ? ` As reported by ${sources}.` : ''}`}>
+  <article class="pd">
+    <header class="pd__head" data-nav-theme="light">
+      <div class="wrap">
+        <nav aria-label="Breadcrumb" class="pd__crumbs">
+          <ol class="crumbs">
+            <li><a href="/">Home</a></li>
+            <li><a href="/media/press">Press</a></li>
+          </ol>
+        </nav>
+        <div class="pd__grid">
+          <div class="pd__titles">
+            <p class="pd__meta"><span>{p.place}</span><time datetime={iso(p.date)}>{day(p.date)}</time></p>
+            <h1 class="pd__title">{p.title}</h1>
+            {p.links.length > 0 ? (
+              <div class="pd__sources">
+                <p class="pd__label">{p.links.length === 1 ? 'Read the original' : `Read it in ${p.links.length} places`}</p>
+                <ul class="pd__btns">
+                  {p.links.map((l, i) => (
+                    <li><a class:list={['btn', { 'btn--ghost': i > 0 }]} href={l.url} target="_blank" rel="noopener">{p.links.slice(0, i).some((x) => x.source === l.source) ? `Another on ${l.source}` : l.source}<Icon name="arrow-up-right" /></a></li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p class="pd__none">No link to the original article is available.</p>
+            )}
+          </div>
+          <figure class="pd__img">
+            <div class="frame"><Picture src={img(p.image)} alt="" formats={['avif', 'webp']} widths={[518]} sizes="518px" loading="eager" /></div>
+          </figure>
+        </div>
+      </div>
+    </header>
+  </article>
+
+  <nav class="pd-nav stone" data-nav-theme="light" aria-label="More press">
+    <div class="wrap pd-nav__grid">
+      {older ? (
+        <a class="pd-nav__item" href={`/media/pressdetails/${older.slug}`} rel="prev">
+          <span class="pd-nav__dir"><Icon name="arrow" class="pd-nav__back" />Older</span>
+          <span class="pd-nav__title">{older.title}</span>
+        </a>
+      ) : <span />}
+      {newer ? (
+        <a class="pd-nav__item pd-nav__item--next" href={`/media/pressdetails/${newer.slug}`} rel="next">
+          <span class="pd-nav__dir">Newer<Icon name="arrow" /></span>
+          <span class="pd-nav__title">{newer.title}</span>
+        </a>
+      ) : <span />}
+    </div>
+    <div class="wrap pd-nav__all"><a class="link link--red" href="/media/press">All press <Icon name="arrow" /></a></div>
+  </nav>
+</Base>
+
+<style>
+  .pd__head { padding-top: calc(var(--nav-h) + clamp(2rem, 5vw, 4.5rem)); padding-bottom: var(--section); }
+  .pd__crumbs { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  .pd__grid { display: grid; gap: 2.4rem var(--gap); align-items: start; }
+  .pd__titles { display: grid; gap: 1.2rem; }
+  .pd__meta { display: flex; flex-wrap: wrap; gap: 0 1rem; font-size: var(--t-small); color: var(--ink-2); }
+  .pd__meta > :first-child { color: var(--red-ink); font-weight: 500; }
+  .pd__title { font: 300 clamp(2rem, 1.2rem + 2.6vw, 3.8rem)/1.04 var(--f-display); letter-spacing: -0.04em; max-width: 22ch; }
+  .pd__sources { display: grid; gap: 0.8rem; margin-top: 1.2rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+  .pd__label { font-size: var(--t-small); color: var(--ink-2); }
+  .pd__btns { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .pd__none { margin-top: 1.2rem; padding-top: 1.4rem; border-top: 1px solid var(--line); color: var(--ink-2); }
+  .pd__img { margin: 0; width: 100%; max-width: 518px; }
+  .pd__img .frame { aspect-ratio: 518 / 299; }
+  @media (min-width: 1000px) {
+    .pd__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .pd__titles { grid-column: 1 / span 7; }
+    .pd__img { grid-column: 8 / span 5; justify-self: end; margin-top: 2.4rem; }
+  }
+
+  .pd-nav { padding-block: clamp(3rem, 6vw, 5rem); }
+  .pd-nav__grid { display: grid; gap: 1rem; }
+  .pd-nav__item { display: grid; gap: 0.6rem; align-content: start; padding: 1.5rem 1.6rem; min-height: 9rem; background: #fff; border-radius: 18px; text-decoration: none; transition: background-color 0.3s, color 0.3s; }
+  .pd-nav__dir { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--t-small); font-weight: 500; color: var(--red-ink); transition: color 0.3s; }
+  .pd-nav__dir :global(svg) { width: 18px; height: 18px; }
+  .pd-nav__dir :global(.pd-nav__back) { rotate: 180deg; }
+  .pd-nav__title { font: 400 clamp(1.15rem, 1rem + 0.5vw, 1.45rem)/1.25 var(--f-display); letter-spacing: -0.015em; }
+  .pd-nav__item--next { text-align: right; justify-items: end; }
+  @media (hover: hover) { .pd-nav__item:hover { background: var(--ink); color: var(--porcelain); } .pd-nav__item:hover .pd-nav__dir { color: var(--red-glow); } }
+  @media (min-width: 800px) { .pd-nav__grid { grid-template-columns: 1fr 1fr; } }
+  .pd-nav__all { margin-top: 1.6rem; }
+</style>

@@ -1,0 +1,132 @@
+---
+import { Picture } from 'astro:assets';
+import { nav } from '../data/site';
+import { pic } from '../lib/img';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (g: (typeof nav)[number]) => g.items.some((i) => path === i.href || path.startsWith(i.href + '/'));
+const feature: Record<string, { img: string; line: string }> = {
+  Company: { img: 'wide-dhow', line: 'Born in 1997 on the route between East Africa and the Gulf.' },
+  Business: { img: 'duty-free-hall', line: 'Airports, seaports, land borders, ships, aircraft and missions.' },
+  'Shop & travel': { img: 'beauty-hall', line: 'From Aberfeldy to Zenith, and what you can carry home.' },
+  People: { img: 'people-team', line: 'The duty free people, trained for every culture they serve.' },
+  Media: { img: 'go-sign', line: 'News, press and pictures from our stores.' },
+};
+---
+<header class="nav" data-nav>
+  <div class="nav__bar wrap">
+    <a class="nav__logo" href="/" aria-label="Flemingo International, home"><Logo /></a>
+    <nav class="nav__menu" aria-label="Main">
+      <ul>
+        {nav.map((g, i) => (
+          <li data-group>
+            <button class:list={['nav__top', { 'is-active': isActive(g) }]} type="button" aria-expanded="false" aria-controls={`panel-${i}`} data-top>
+              {g.label}<Icon name="chevron" class="nav__chev" />
+            </button>
+            <div class="nav__panel" id={`panel-${i}`} data-panel hidden>
+              <div class="wrap nav__panel-in">
+                <ul class="nav__links">
+                  {g.items.map((it) => (
+                    <li><a href={it.href} aria-current={path === it.href ? 'page' : undefined}><span class="nav__link-label">{it.label}</span><span class="nav__link-note">{it.note}</span></a></li>
+                  ))}
+                </ul>
+                <div class="nav__feature">
+                  <div class="nav__feature-img"><Picture src={pic(feature[g.label].img)} alt="" formats={['avif', 'webp']} widths={[480, 800]} sizes="26vw" loading="lazy" /></div>
+                  <p>{feature[g.label].line}</p>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+        <li><a class:list={['nav__top', { 'is-active': path === '/contact-us' }]} href="/contact-us">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn nav__cta" href="/contact-us#enquiry">Partner with us</a>
+      <button class="nav__burger" type="button" aria-expanded="false" aria-controls="sheet" data-burger><span class="sr-only">Menu</span><span class="nav__burger-lines" aria-hidden="true"></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="sheet night" id="sheet" data-sheet hidden>
+  <div class="sheet__in wrap">
+    <div class="sheet__top">
+      <a href="/" class="sheet__logo" aria-label="Flemingo International, home"><Logo /></a>
+      <button class="sheet__close" type="button" data-sheet-close><span class="sr-only">Close menu</span><Icon name="close" /></button>
+    </div>
+    <ul class="sheet__groups">
+      {nav.map((g) => (
+        <li>
+          <details>
+            <summary>{g.label}<Icon name="plus" /></summary>
+            <ul>{g.items.map((it) => <li><a href={it.href}>{it.label}</a></li>)}</ul>
+          </details>
+        </li>
+      ))}
+      <li><a class="sheet__plain" href="/contact-us">Contact</a></li>
+    </ul>
+    <a class="btn sheet__cta" href="/contact-us#enquiry">Partner with us <Icon name="arrow" /></a>
+  </div>
+</div>
+
+<style>
+  .nav { position: fixed; inset: 0 0 auto; z-index: 50; color: var(--ink); view-transition-name: nav; padding-top: env(safe-area-inset-top); transition: color 0.45s var(--ease-out), background-color 0.45s var(--ease-out), box-shadow 0.45s; }
+  .nav[data-theme='dark'] { color: var(--porcelain); --logo-word: #fff; --logo-tag: #fff; }
+  :global(html.is-scrolled) .nav { background: var(--porcelain); box-shadow: 0 1px 0 var(--line); }
+  :global(html.is-scrolled) .nav[data-theme='dark'] { background: var(--night); box-shadow: 0 1px 0 var(--line-night); }
+  .nav__bar { height: var(--nav-h); display: flex; align-items: center; gap: 2rem; }
+  .nav__logo { display: block; flex: none; padding: 10px 0; }
+  .nav__logo :global(svg) { width: clamp(124px, 10vw, 150px); height: auto; }
+  .nav__menu { margin-left: auto; }
+  .nav__menu > ul { display: flex; align-items: center; gap: 0.1rem; list-style: none; }
+  .nav__top { position: relative; display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; padding: 0 0.85rem; background: none; border: 0; cursor: pointer; font: 500 0.95rem/1 var(--f-text); color: inherit; text-decoration: none; }
+  .nav__top::after { content: ''; position: absolute; left: 50%; bottom: 6px; width: 5px; height: 5px; border-radius: 50%; background: var(--red); transform: translateX(-50%) scale(0); transition: transform 0.35s var(--ease-out); }
+  .nav__top.is-active::after, .nav__top[aria-expanded='true']::after { transform: translateX(-50%) scale(1); }
+  @media (hover: hover) { .nav__top:hover::after { transform: translateX(-50%) scale(1); } }
+  .nav__top :global(.nav__chev) { width: 14px; height: 14px; opacity: 0.7; transition: transform 0.3s var(--ease-out); }
+  .nav__top[aria-expanded='true'] :global(.nav__chev) { transform: rotate(180deg); }
+  .nav__panel { position: absolute; left: 0; right: 0; top: 100%; background: var(--porcelain); color: var(--ink); box-shadow: 0 1px 0 var(--line) inset, 0 40px 60px -40px rgb(20 17 20 / 0.35); }
+  .nav[data-theme='dark'] .nav__panel { background: var(--night); color: var(--porcelain); box-shadow: 0 1px 0 var(--line-night) inset, 0 40px 60px -40px rgb(0 0 0 / 0.6); }
+  .nav__panel[data-open] { animation: panel-in 0.4s var(--ease-out); }
+  @keyframes panel-in { from { opacity: 0; translate: 0 -8px; } }
+  .nav__panel-in { display: grid; grid-template-columns: 1fr 24rem; gap: 4rem; padding-block: 2.6rem 3rem; }
+  .nav__links { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3rem; align-content: start; }
+  .nav__links a { display: grid; gap: 0.25rem; padding: 1rem 0; border-top: 1px solid var(--line); text-decoration: none; }
+  .nav[data-theme='dark'] .nav__links a { border-color: var(--line-night); }
+  .nav__link-label { font: 300 1.65rem/1.1 var(--f-display); letter-spacing: -0.02em; transition: color 0.25s; }
+  .nav__link-note { font-size: var(--t-small); color: var(--ink-2); }
+  .nav[data-theme='dark'] .nav__link-note { color: var(--mist); }
+  @media (hover: hover) { .nav__links a:hover .nav__link-label { color: var(--red); } }
+  .nav__links a[aria-current='page'] .nav__link-label { color: var(--red); }
+  .nav__feature { display: grid; gap: 0.9rem; align-content: start; }
+  .nav__feature-img { aspect-ratio: 4 / 3; overflow: hidden; background: var(--stone); }
+  .nav__feature-img :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .nav__feature p { font-size: var(--t-small); color: var(--ink-2); max-width: 32ch; }
+  .nav[data-theme='dark'] .nav__feature p { color: var(--mist); }
+  .nav__actions { display: flex; align-items: center; gap: 0.6rem; }
+  .nav__cta { min-height: 44px; padding: 0 1.3em; font-size: 0.93rem; }
+  .nav__burger { display: none; width: 48px; height: 48px; align-items: center; justify-content: center; background: none; border: 0; cursor: pointer; color: inherit; }
+  .nav__burger-lines { position: relative; width: 24px; height: 10px; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; }
+  @media (max-width: 1140px) { .nav__menu { display: none; } .nav__burger { display: inline-flex; } .nav__actions { margin-left: auto; } }
+  @media (max-width: 560px) { .nav__cta { display: none; } }
+
+  .sheet { --logo-word: #fff; --logo-tag: #fff; position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  .sheet[data-open] { animation: sheet-in 0.5s var(--ease-out); }
+  @keyframes sheet-in { from { clip-path: circle(0% at calc(100% - 44px) 38px); } to { clip-path: circle(150% at calc(100% - 44px) 38px); } }
+  .sheet__in { min-height: 100%; display: flex; flex-direction: column; padding-bottom: 2rem; }
+  .sheet__top { height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; }
+  .sheet__logo :global(svg) { width: 140px; height: auto; color: var(--porcelain); }
+  .sheet__close { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--porcelain); cursor: pointer; }
+  .sheet__close :global(svg) { width: 26px; height: 26px; }
+  .sheet__groups { list-style: none; margin-top: 1.5rem; border-top: 1px solid var(--line-night); }
+  .sheet__groups > li { border-bottom: 1px solid var(--line-night); }
+  .sheet summary, .sheet__plain { display: flex; align-items: center; justify-content: space-between; min-height: 72px; font: 300 clamp(2rem, 1.4rem + 2.4vw, 2.6rem)/1 var(--f-display); letter-spacing: -0.03em; cursor: pointer; list-style: none; text-decoration: none; color: var(--porcelain); }
+  .sheet summary::-webkit-details-marker { display: none; }
+  .sheet summary :global(svg) { width: 24px; height: 24px; color: var(--red-glow); transition: transform 0.3s var(--ease-out); }
+  .sheet details[open] summary :global(svg) { transform: rotate(45deg); }
+  .sheet details ul { list-style: none; padding: 0 0 1.1rem; display: grid; }
+  .sheet details a { display: flex; align-items: center; min-height: 46px; font-size: 1.15rem; color: var(--mist); text-decoration: none; }
+  .sheet details a:active { color: var(--porcelain); }
+  .sheet__cta { margin-top: 2.2rem; align-self: flex-start; }
+</style>

@@ -1,0 +1,93 @@
+---
+import { nav, offices, site } from '../data/site';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+interface Props { cta?: boolean; showOffices?: boolean }
+const { cta = true, showOffices = true } = Astro.props;
+const year = new Date().getFullYear();
+const tel = (p: string) => 'tel:' + p.replace(/[^+\d]/g, '');
+---
+<footer class="foot night" data-nav-theme="dark">
+  <div class="wrap">
+    {cta && (
+      <div class="foot__cta">
+        <h2 class="foot__title" data-split>Bring Flemingo to your airport, port or ship.</h2>
+        <div class="foot__cta-side" data-reveal>
+          <p class="lead">Landlords, airlines, cruise lines and brand partners: tell us about your space or your range, and the right team will come back to you.</p>
+          <div class="foot__actions">
+            <a class="btn" href="/contact-us#enquiry">Start a conversation <Icon name="arrow" /></a>
+            <a class="link" href={tel(offices[0].phone[0])}>{offices[0].phone[0]}</a>
+          </div>
+          <p class="foot__more"><a class="link" href="/product-service/pre-order">Pre-order for your flight <Icon name="arrow" /></a><a class="link" href="/people/career-opportunities">Open roles <Icon name="arrow" /></a></p>
+        </div>
+      </div>
+    )}
+
+    <div class="foot__mark" data-reveal><Logo tagline title="Flemingo, The Duty Free People" /></div>
+
+    <div class="foot__grid">
+      {showOffices && (
+        <ul class="foot__offices" aria-label="Offices">
+          {offices.map((o) => (
+            <li>
+              <p class="foot__role">{o.role}</p>
+              <p class="foot__city">{o.city}</p>
+              <address>{o.lines.map((l) => <span>{l}</span>)}</address>
+              <p class="foot__tel">{o.phone.map((p) => <a href={tel(p)}>{p}</a>)}<span>Fax {o.fax}</span></p>
+            </li>
+          ))}
+        </ul>
+      )}
+      <nav class="foot__map" aria-label="Footer">
+        {nav.map((g) => (
+          <div>
+            <p class="foot__h">{g.label}</p>
+            <ul>{g.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}</ul>
+          </div>
+        ))}
+        <div>
+          <p class="foot__h">Follow</p>
+          <ul>
+            {site.social.map((s) => <li><a href={s.href} rel="noopener" target="_blank">{s.label}</a></li>)}
+            <li><a href="/contact-us">Contact us</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="foot__legal">
+      <p>&copy; {year} Flemingo International. All rights reserved. Store photographs are Flemingo's own, retouched. Scenes without a store are illustrative.</p>
+      <p><a href="/terms-of-use">Terms of use</a><a href="/privacy-policy">Privacy policy</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot { --logo-word: #fff; --logo-tag: #fff; padding-top: var(--section); padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+  .foot__cta { display: grid; gap: 2.5rem; padding-bottom: var(--section); }
+  .foot__title { font-size: var(--t-h2); font-weight: 300; max-width: 13ch; }
+  .foot__cta-side { display: grid; gap: 1.8rem; align-content: end; }
+  .foot__more { display: flex; flex-wrap: wrap; gap: 0 1.8rem; color: var(--mist); }
+  .foot__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.8rem; }
+  @media (min-width: 960px) { .foot__cta { grid-template-columns: 1.3fr 0.7fr; } }
+  .foot__mark { padding-block: 0 clamp(3rem, 6vw, 6rem); border-bottom: 1px solid var(--line-night); }
+  .foot__mark :global(svg) { width: 100%; height: auto; color: var(--porcelain); }
+  .foot__grid { display: grid; gap: 4rem; padding-block: clamp(3rem, 5vw, 5rem); }
+  @media (min-width: 1100px) { .foot__grid { grid-template-columns: 0.9fr 1.1fr; } }
+  .foot__offices { list-style: none; display: grid; gap: 2.2rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); align-content: start; }
+  .foot__role { font-size: var(--t-micro); color: var(--mist); }
+  .foot__city { font: 300 1.7rem/1.1 var(--f-display); letter-spacing: -0.02em; margin: 0.35rem 0 0.7rem; }
+  .foot__offices address { font-style: normal; display: grid; font-size: var(--t-small); color: var(--mist); line-height: 1.55; }
+  .foot__tel { display: grid; margin-top: 0.7rem; font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+  .foot__tel a { color: var(--porcelain); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+  .foot__tel a:hover { color: var(--red-glow); }
+  .foot__tel span { color: var(--mist); }
+  .foot__map { display: grid; gap: 2.2rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+  .foot__h { font-size: var(--t-micro); color: var(--mist); margin-bottom: 0.5rem; }
+  .foot__map ul { list-style: none; display: grid; }
+  .foot__map a { display: inline-flex; align-items: center; min-height: 38px; color: var(--porcelain); text-decoration: none; font-size: var(--t-small); transition: color 0.2s; }
+  .foot__map a:hover { color: var(--red-glow); }
+  .foot__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-top: 1.4rem; border-top: 1px solid var(--line-night); font-size: var(--t-micro); color: var(--mist); }
+  .foot__legal a { display: inline-flex; min-height: 44px; align-items: center; margin-right: 1.4rem; color: var(--mist); }
+  .foot__legal a:hover { color: var(--porcelain); }
+</style>

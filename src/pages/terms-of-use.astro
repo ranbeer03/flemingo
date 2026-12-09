@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import terms from '../data/terms.json';
+
+// The old page's structure: three numbered sections, and two lists inside the third.
+const heads = ['User’s Acknowledgment and Acceptance of Terms', 'General Terms of Use', 'Conduct on Site'];
+const isItem = (t: string) => /^(is |victimizes|infringes|constitutes|contains|or |You shall not|The website from which)/.test(t);
+type Block = { p: string } | { ul: string[] };
+const sections: { id: string; title: string; blocks: Block[] }[] = [];
+for (const [, raw] of (terms as [string, string][]).slice(1)) {
+  let t = raw.trim();
+  const m = t.match(/^(\d+)\.\s+/);
+  const h = m && heads.find((x) => t.slice(m[0].length).startsWith(x));
+  if (m && h) {
+    sections.push({ id: `s${m[1]}`, title: `${m[1]}. ${h}`, blocks: [] });
+    t = t.slice(m[0].length + h.length).trim();
+  }
+  const blocks = sections[sections.length - 1].blocks;
+  // a lead-in that opens a list ("…information that: is unlawful…", "…conditions:- You shall not…")
+  const split = t.match(/^(.*?(?:that|conditions):-?)\s+(.+)$/s);
+  if (split && isItem(split[2])) { blocks.push({ p: split[1].replace(/:-$/, ':') }, { ul: [split[2]] }); continue; }
+  const last = blocks[blocks.length - 1];
+  if (isItem(t) && last && 'ul' in last) last.ul.push(t);
+  // the effective-date sentence was its own paragraph on the old page
+  else t.split(/\s+(?=These Terms of Use are effective)/).forEach((x) => blocks.push({ p: x }));
+}
+---
+<Base title="Terms of use" description="The terms of use for the Flemingo International website, effective as of September 2012." noFooterCta>
+  <PageHead
+    title="Terms of use."
+    lead="The terms that apply when you use the Flemingo International website. Effective as of September 2012."
+    crumbs={[{ label: 'Terms of use' }]}
+  />
+
+  <section class="section legal" data-nav-theme="light">
+    <div class="wrap legal__grid">
+      <nav class="legal__toc" aria-label="Sections">
+        <ol>{sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ol>
+        <a class="legal__other" href="/privacy-policy">Privacy policy</a>
+      </nav>
+      <div class="legal__doc">
+        {sections.map((s) => (
+          <section id={s.id} class="legal__sec" aria-labelledby={`${s.id}-h`}>
+            <h2 class="legal__h" id={`${s.id}-h`}>{s.title}</h2>
+            <div class="prose">
+              {s.blocks.map((b) => ('ul' in b ? <ul class="legal__list">{b.ul.map((x) => <li>{x}</li>)}</ul> : <p>{b.p}</p>))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal { padding-top: 0; }
+  .legal__grid { display: grid; gap: 2.5rem var(--gap); border-top: 1px solid var(--line); padding-top: clamp(2.5rem, 5vw, 4rem); }
+  .legal__toc ol { list-style: none; display: grid; }
+  .legal__toc a { display: flex; align-items: center; min-height: 44px; text-decoration: none; font-size: var(--t-small); font-weight: 500; color: var(--ink-2); transition: color 0.2s; }
+  .legal__toc a:hover { color: var(--red-ink); }
+  .legal__toc .legal__other { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .legal__doc { display: grid; gap: clamp(3rem, 6vw, 4.5rem); }
+  .legal__sec { scroll-margin-top: calc(var(--nav-h) + 1.5rem); }
+  .legal__h { font: 300 clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem)/1.1 var(--f-display); letter-spacing: -0.03em; max-width: 24ch; margin-bottom: 1.4rem; }
+  .legal__list { list-style: none; display: grid; gap: 0.9em; padding-left: 1.4em; }
+  .legal__list li { position: relative; line-height: 1.7; }
+  .legal__list li::before { content: ''; position: absolute; left: -1.25em; top: 0.72em; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+  @media (min-width: 1000px) {
+    .legal__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .legal__toc { grid-column: 1 / span 3; position: sticky; top: calc(var(--nav-h) + 2rem); align-self: start; }
+    .legal__doc { grid-column: 5 / span 8; }
+  }
+</style>

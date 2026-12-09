@@ -1,0 +1,116 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import { Picture } from 'astro:assets';
+import { pic, img } from '../../lib/img';
+import cruise from '../../data/cruise.json';
+
+// A ship already listed under an earlier line (Minerva, VDI Voyager) is not counted twice.
+const seen = new Set<string>();
+const lines = cruise.map((c) => {
+  const ships = c.ships.map((s) => s.trim()).filter((s) => s && !s.startsWith('-') && !seen.has(s));
+  ships.forEach((s) => seen.add(s));
+  return { ...c, ships };
+});
+const shipCount = lines.reduce((n, l) => n + l.ships.length, 0);
+---
+<Base title="Cruise lines and ships" description={`Flemingo goes to sea through Harding Retail, a Flemingo company, with shops on board ${shipCount} ships of ${lines.length} cruise lines, from Carnival to Viking.`}>
+  <PageHead
+    title="At sea with thirteen cruise lines."
+    lead="Flemingo goes to sea through Harding Retail, a Flemingo company since 2014, running the shops on board from the Caribbean to Australia."
+    crumbs={[{ label: 'Business', href: '/our-business' }, { label: 'Cruise lines and ships' }]}
+    image={pic('crossing-sea')}
+    alt="A cruise ship moored in a calm harbour at dusk"
+    image2={pic('floor-bright')}
+    alt2="A bright duty free floor with handbags and souvenirs on white display towers"
+  />
+
+  <section class="section cr-intro" data-nav-theme="light" aria-label="The fleet in numbers">
+    <div class="wrap cr-intro__grid">
+      <div class="cr-intro__lede">
+        <h2 class="h2" data-split>The manifest.</h2>
+        <p class="lead" data-reveal>Every cruise line Flemingo serves, and the ships we sell on, line by line.</p>
+      </div>
+      <dl class="cr-facts" data-stagger>
+        <div data-reveal><dt>Cruise lines</dt><dd class="tnum">{lines.length}</dd></div>
+        <div data-reveal><dt>Ships</dt><dd class="tnum">{shipCount}</dd></div>
+        <div data-reveal><dt>Harding Retail joins Flemingo</dt><dd class="tnum">2014</dd></div>
+        <div data-reveal><dt>Carnival US contract</dt><dd class="tnum">2016</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="cr-list" data-nav-theme="light" aria-labelledby="cr-title">
+    <div class="wrap">
+      <h2 class="sr-only" id="cr-title">Cruise lines and their ships</h2>
+      <ol class="cr-manifest">
+        {lines.map((l) => (
+          <li class="cr-line" data-reveal>
+            <div class="cr-line__head">
+              <h3 class="cr-line__name">{l.line}</h3>
+              <p class="cr-line__count tnum">{l.ships.length} {l.ships.length === 1 ? 'ship' : 'ships'}</p>
+            </div>
+            <figure class="cr-line__photo frame">
+              <Picture src={img(l.image)} alt={`A ship of the ${l.line} fleet at sea`} formats={['avif', 'webp']} widths={[260, 518]} sizes="(min-width: 960px) 220px, 40vw" loading="lazy" />
+            </figure>
+            <ul class="cr-line__ships">
+              {l.ships.map((s) => <li>{s}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section cr-next stone" data-nav-theme="light" aria-labelledby="cr-next-title">
+    <div class="wrap cr-next__grid">
+      <h2 class="h2" id="cr-next-title" data-split>On board and ashore.</h2>
+      <div class="cr-next__side" data-reveal>
+        <p class="lead">Cruise retail is one of six formats Flemingo runs, alongside airports, seaports and land borders, inflight, diplomatic, speciality and food and beverage.</p>
+        <div class="cr-next__actions">
+          <a class="btn" href="/our-business">All formats <Icon name="arrow" /></a>
+          <a class="link" href="/our-presence">Our presence <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cr-intro { padding-bottom: clamp(3rem, 2rem + 4vw, 6rem); }
+  .cr-intro__grid { display: grid; gap: 3rem; }
+  .cr-intro__lede { display: grid; gap: 1.4rem; }
+  .cr-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem var(--gap); margin: 0; }
+  .cr-facts div { border-top: 1px solid var(--line); padding-top: 0.9rem; }
+  .cr-facts dt { font-size: var(--t-micro); color: var(--ink-2); }
+  .cr-facts dd { margin: 0.3rem 0 0; font: 300 clamp(2.2rem, 1.6rem + 1.8vw, 3.4rem)/1 var(--f-display); letter-spacing: -0.04em; }
+  @media (min-width: 1000px) {
+    .cr-intro__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: end; }
+    .cr-intro__lede { grid-column: 1 / span 6; }
+    .cr-facts { grid-column: 8 / span 5; }
+  }
+
+  /* the manifest: a line's name large, its photograph small, its ships in columns */
+  .cr-list { padding-bottom: var(--section); }
+  .cr-manifest { list-style: none; border-top: 1px solid var(--ink); }
+  .cr-line { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem; gap: 1.2rem var(--gap); padding: 2rem 0 2.4rem; border-bottom: 1px solid var(--line); }
+  .cr-line__head { display: grid; gap: 0.4rem; align-content: start; }
+  .cr-line__name { font: 300 clamp(1.9rem, 1.3rem + 1.9vw, 3.1rem)/1.02 var(--f-display); letter-spacing: -0.04em; max-width: 16ch; }
+  .cr-line__count { font-size: var(--t-small); color: var(--red-ink); font-weight: 500; }
+  .cr-line__photo { margin: 0; aspect-ratio: 518 / 299; align-self: start; }
+  .cr-line__ships { grid-column: 1 / -1; list-style: none; columns: 2 10rem; column-gap: var(--gap); }
+  .cr-line__ships li { break-inside: avoid; padding: 0.45rem 0; border-top: 1px solid var(--line); font-size: var(--t-small); }
+  @media (min-width: 960px) {
+    .cr-line { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; padding: 2.6rem 0 3rem; }
+    .cr-line__head { grid-column: 1 / span 5; }
+    .cr-line__photo { grid-column: 6 / span 2; }
+    .cr-line__ships { grid-column: 8 / span 5; columns: 2; }
+  }
+
+  .cr-next__grid { display: grid; gap: 1.6rem 4rem; align-items: end; }
+  .cr-next__grid .h2 { max-width: 10ch; }
+  .cr-next__side { display: grid; gap: 1.6rem; }
+  .cr-next__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.8rem; }
+  @media (min-width: 960px) { .cr-next__grid { grid-template-columns: 7fr 5fr; } }
+</style>

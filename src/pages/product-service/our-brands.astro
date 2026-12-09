@@ -1,0 +1,159 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import { pic } from '../../lib/img';
+import brands from '../../data/brands.json';
+
+const letters = Object.entries(brands) as [string, string[]][];
+const total = letters.reduce((n, [, b]) => n + b.length, 0);
+---
+<Base title="Our brands" description={`Every brand Flemingo carries, A to Z: ${total} names across spirits and wine, fragrance, beauty, watches and jewellery, fashion and confectionery.`}>
+  <PageHead
+    title="From Aberfeldy to Zenith."
+    lead="Our collection of brands runs from the most economical to the most luxurious, with quality at the helm. Here is every one of them."
+    crumbs={[{ label: 'Shop & travel', href: '/product-service/our-brands' }, { label: 'Our brands' }]}
+    image={pic('liquor-wall')}
+    alt="A wall of whisky and bourbon bottles in neat rows on lit shelves"
+    image2={pic('beauty-hall')}
+    alt2="Chanel, Clarins and Lancôme counters in a Flemingo duty free beauty hall"
+    position="center 45%"
+  />
+
+  <section class="br" data-nav-theme="light" aria-labelledby="br-title">
+    <h2 class="sr-only" id="br-title">Brands, A to Z</h2>
+    <div class="br__bar" data-br-bar>
+      <div class="wrap br__bar-in">
+        <div class="br__find">
+          <label class="sr-only" for="br-q">Find a brand</label>
+          <Icon name="search" class="br__find-ico" />
+          <input id="br-q" type="search" placeholder="Find a brand" autocomplete="off" spellcheck="false" data-br-q />
+          <p class="br__count" aria-live="polite" data-br-count><span class="tnum">{total}</span> brands</p>
+        </div>
+        <nav class="br__index" aria-label="Jump to a letter">
+          {letters.map(([L, b]) => (
+            <button type="button" data-br-go={L} disabled={b.length === 0} aria-label={`Brands starting with ${L}`}>{L}</button>
+          ))}
+        </nav>
+      </div>
+    </div>
+
+    <div class="wrap br__list">
+      {letters.filter(([, b]) => b.length).map(([L, b]) => (
+        <section class="br__group" id={`letter-${L}`} data-br-group={L} aria-labelledby={`br-${L}`}>
+          <h3 class="br__letter" id={`br-${L}`}><span>{L}</span><small class="tnum" data-br-n>{b.length}</small></h3>
+          <ul class="br__names">
+            {b.map((name) => <li data-br-name={name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()}>{name}</li>)}
+          </ul>
+        </section>
+      ))}
+      <div class="br__empty" data-br-empty hidden>
+        <p class="statement">No brand matches “<span data-br-term></span>”.</p>
+        <p class="lead">Try part of the name, or <a href="/contact-us#enquiry">ask our team</a> whether we carry it.</p>
+        <button type="button" class="btn btn--ghost" data-br-clear>Show every brand</button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .br { padding-bottom: var(--section); }
+  /* the bar: search and the alphabet, held under the nav */
+  .br__bar { position: sticky; top: var(--nav-h); z-index: 20; background: var(--porcelain); box-shadow: 0 1px 0 var(--line); }
+  .br__bar-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem 2rem; padding-block: 0.9rem; align-items: center; }
+  .br__find { position: relative; display: flex; align-items: center; }
+  .br__find :global(.br__find-ico) { position: absolute; left: 1rem; width: 20px; height: 20px; color: var(--ink-2); pointer-events: none; }
+  .br__find input { flex: 1; min-width: 0; min-height: 52px; padding: 0.8rem 9.5rem 0.8rem 2.9rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font: 400 1.0625rem/1.3 var(--f-text); -webkit-appearance: none; appearance: none; transition: border-color 0.2s, box-shadow 0.25s var(--ease-out); }
+  .br__find input::placeholder { color: #736b6f; }
+  .br__find input:hover { border-color: rgb(20 17 20 / 0.4); }
+  .br__find input:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 4px rgb(204 7 37 / 0.14); }
+  .br__find input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  .br__count { position: absolute; right: 1.2rem; font-size: var(--t-small); color: var(--ink-2); white-space: nowrap; pointer-events: none; }
+  /* the alphabet: a scrolling strip on phones, the full row from tablet up */
+  .br__index { display: flex; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--m)); padding-inline: var(--m); scroll-padding-inline: var(--m); }
+  .br__index::-webkit-scrollbar { display: none; }
+  .br__index button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 999px; background: none; cursor: pointer; font: 400 1.15rem/1 var(--f-display); color: var(--ink); transition: background-color 0.2s, color 0.2s; }
+  .br__index button:disabled { color: rgb(20 17 20 / 0.22); cursor: default; }
+  @media (hover: hover) { .br__index button:not(:disabled):hover { background: var(--ink); color: var(--porcelain); } }
+  .br__index button.is-on { background: var(--red); color: #fff; }
+  @media (min-width: 900px) {
+    .br__index { display: grid; grid-template-columns: repeat(26, minmax(0, 1fr)); margin: 0; padding: 0; overflow: visible; }
+    .br__index button { width: 100%; }
+  }
+  @media (min-width: 1280px) { .br__bar-in { grid-template-columns: 19rem minmax(0, 1fr); } }
+
+  /* the list: a big letter, then names set in columns */
+  .br__list { padding-top: clamp(1rem, 2vw, 2rem); }
+  .br__group { display: grid; gap: 1rem var(--gap); padding: clamp(2rem, 4vw, 3.5rem) 0; border-bottom: 1px solid var(--line); }
+  .br__letter { display: flex; align-items: baseline; gap: 0.8rem; font: 300 clamp(4rem, 2.6rem + 5vw, 7.5rem)/0.85 var(--f-display); letter-spacing: -0.05em; }
+  .br__letter small { font: 500 var(--t-small)/1 var(--f-text); letter-spacing: 0; color: var(--red-ink); }
+  .br__names { list-style: none; columns: 2; column-gap: var(--gap); }
+  .br__names li { break-inside: avoid; font: 300 clamp(1.25rem, 1.05rem + 0.7vw, 1.75rem)/1.2 var(--f-display); letter-spacing: -0.025em; padding: 0.32em 0; }
+  @media (min-width: 960px) {
+    .br__group { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+    .br__letter { grid-column: 1 / span 3; flex-direction: column; gap: 0.9rem; position: sticky; top: calc(var(--nav-h) + var(--bar-h, 80px) + 2rem); }
+    .br__names { grid-column: 4 / span 9; columns: 3; }
+  }
+  .br__empty { display: grid; gap: 1.2rem; justify-items: start; padding: clamp(3rem, 6vw, 5rem) 0; }
+  .br__empty .statement { max-width: 24ch; overflow-wrap: anywhere; }
+</style>
+
+<script>
+  import { scrollToY } from '../../scripts/main';
+  const q = document.querySelector<HTMLInputElement>('[data-br-q]')!;
+  const bar = document.querySelector<HTMLElement>('[data-br-bar]')!;
+  const count = document.querySelector<HTMLElement>('[data-br-count]')!;
+  const empty = document.querySelector<HTMLElement>('[data-br-empty]')!;
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-br-group]')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-br-go]')];
+  const items = groups.map((g) => [...g.querySelectorAll<HTMLElement>('[data-br-name]')]);
+  const total = items.flat().length;
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+  // the sticky bar's height feeds the jump offsets
+  const setBar = () => document.documentElement.style.setProperty('--bar-h', `${bar.offsetHeight}px`);
+  setBar();
+  new ResizeObserver(setBar).observe(bar);
+
+  const filter = () => {
+    const term = norm(q.value);
+    let shown = 0;
+    groups.forEach((g, i) => {
+      let n = 0;
+      items[i].forEach((li) => { const hit = !term || li.dataset.brName!.includes(term); li.hidden = !hit; if (hit) n++; });
+      g.hidden = n === 0;
+      g.querySelector('[data-br-n]')!.textContent = String(n);
+      shown += n;
+      const b = buttons.find((x) => x.dataset.brGo === g.dataset.brGroup);
+      if (b) b.disabled = n === 0;
+    });
+    count.innerHTML = term ? `<span class="tnum">${shown}</span> of ${total} brands` : `<span class="tnum">${total}</span> brands`;
+    empty.hidden = shown > 0;
+    empty.querySelector('[data-br-term]')!.textContent = q.value.trim();
+    // a shorter list must not leave the reader scrolled past it
+    const navH = document.querySelector<HTMLElement>('[data-nav]')?.offsetHeight ?? 76;
+    const top = bar.parentElement!.getBoundingClientRect().top + scrollY - navH;
+    if (scrollY > top + 1) scrollToY(top);
+  };
+  q.addEventListener('input', filter);
+  document.querySelector('[data-br-clear]')!.addEventListener('click', () => { q.value = ''; filter(); q.focus(); });
+
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const g = document.getElementById(`letter-${b.dataset.brGo}`);
+    if (!g) return;
+    // a number, not the element: the smooth scroller would add the page's scroll padding on top of ours
+    const navH = document.querySelector<HTMLElement>('[data-nav]')?.offsetHeight ?? 76;
+    scrollToY(g.getBoundingClientRect().top + scrollY - navH - bar.offsetHeight - 8);
+    g.querySelector<HTMLElement>('h3')?.setAttribute('tabindex', '-1');
+    g.querySelector<HTMLElement>('h3')?.focus({ preventScroll: true });
+  }));
+
+  // the current letter lights up in the index as the list passes under the bar
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    const L = (e.target as HTMLElement).dataset.brGroup;
+    if (e.isIntersecting) buttons.forEach((b) => b.classList.toggle('is-on', b.dataset.brGo === L));
+    // back above the list: nothing is current
+    else if (e.boundingClientRect.top > 0 && e.target === groups.find((g) => !g.hidden)) buttons.forEach((b) => b.classList.remove('is-on'));
+  }), { rootMargin: '-30% 0px -65% 0px' });
+  groups.forEach((g) => io.observe(g));
+</script>

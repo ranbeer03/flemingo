@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Frame from '../../components/Frame.astro';
+import More from '../_more.astro';
+import { pic, photo } from '../../lib/img';
+import { people } from '../../data/site';
+const [first, why] = people.culture;
+---
+<Base title="Our culture" description="People are the most important part of Flemingo. We promote a culture that is people-centric rather than coldly work-centric.">
+  <PageHead
+    title="People first."
+    lead={first}
+    crumbs={[{ label: 'People', href: '/people/working-at-flemingo' }, { label: 'Our culture' }]}
+    image={pic('people-team')}
+    alt="Flemingo store staff in uniform in front of a Flemingo banner"
+  />
+
+  <section class="section cu" data-nav-theme="light">
+    <div class="wrap cu__grid">
+      <p class="statement cu__why" data-reveal>{why}</p>
+      <Frame src={photo('people-team')} alt="A Flemingo store team in black and red Flemingo shirts in front of a Flemingo backdrop" ratio="16 / 10" sizes="(min-width: 960px) 40vw, 100vw" caption="A Flemingo store team." class="cu__photo" />
+    </div>
+  </section>
+
+  <section class="section night" data-nav-theme="dark" aria-labelledby="believe-title">
+    <div class="wrap cu__bgrid">
+      <h2 class="cu__intro" id="believe-title" data-reveal>We believe that</h2>
+      <ul class="rows cu__beliefs" data-stagger>
+        {people.beliefs.map((b) => <li data-reveal>{b}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <More group="People" current="/people/our-culture" title="More about working with us" />
+</Base>
+
+<style>
+  .cu__grid { display: grid; gap: 3rem; align-items: end; }
+  .cu__why { max-width: 24ch; }
+  @media (min-width: 960px) {
+    .cu__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .cu__why { grid-column: 1 / span 6; padding-bottom: 2.4rem; }
+    .cu :global(.cu__photo) { grid-column: 8 / span 5; }
+  }
+  .cu__bgrid { display: grid; gap: 1rem; }
+  .cu__intro { font: 300 var(--t-h3)/1.2 var(--f-display); letter-spacing: -0.02em; color: var(--mist); }
+  @media (min-width: 960px) {
+    .cu__bgrid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .cu__intro { grid-column: 1 / span 3; padding-top: clamp(2.2rem, 3.4vw, 3.6rem); }
+    .cu__beliefs { grid-column: 4 / span 9; }
+  }
+  .cu__beliefs li { padding: clamp(1.6rem, 3vw, 2.8rem) 0; font: 300 clamp(2.1rem, 1.1rem + 3.6vw, 5rem)/1.02 var(--f-display); letter-spacing: -0.045em; text-wrap: balance; }
+  .cu__beliefs li:last-child { color: var(--red-glow); }
+</style>

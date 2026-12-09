@@ -1,0 +1,102 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import { Picture } from 'astro:assets';
+import { pic, img } from '../../lib/img';
+import news from '../../data/news.json';
+import { day, iso, newestFirst, place } from './_when';
+
+const items = newestFirst(news);
+const [lead, ...rest] = items;
+---
+<Base title="News and events" description="News and events from Flemingo International: store openings, concessions, partnerships and the Flemingo Foundation, newest first.">
+  <PageHead
+    title="News and events."
+    lead="Store openings, new concessions, partnerships and the work of the Flemingo Foundation, newest first."
+    crumbs={[{ label: 'Media', href: '/media/news-events' }, { label: 'News and events' }]}
+    image={pic('int-press')}
+    alt="A folded newspaper and an espresso on a cafe table in morning light"
+  />
+
+  <section class="section nw" data-nav-theme="light" aria-labelledby="nw-title">
+    <div class="wrap">
+      <h2 class="sr-only" id="nw-title">All stories</h2>
+      <article class="nw-lead" data-reveal>
+        <a class="nw-lead__link" href={`/media/news/${lead.slug}`}>
+          <figure class="nw-lead__img frame">
+            <Picture src={img(lead.image)} alt="" formats={['avif', 'webp']} widths={[518]} sizes="518px" loading="lazy" />
+          </figure>
+          <div class="nw-lead__text">
+            <p class="nw-meta"><span>{place(lead.place)}</span><time datetime={iso(lead.date)}>{day(lead.date)}</time></p>
+            <h3 class="nw-lead__title">{lead.title}</h3>
+            <p class="nw-lead__excerpt">{lead.body[0]}</p>
+            <span class="link link--red">Read the story <Icon name="arrow" /></span>
+          </div>
+        </a>
+      </article>
+
+      <ul class="rows nw-list" data-stagger>
+        {rest.map((n) => (
+          <li data-reveal>
+            <a class="nw-row" href={`/media/news/${n.slug}`}>
+              <span class="nw-row__img frame">
+                <Picture src={img(n.image)} alt="" formats={['avif', 'webp']} widths={[260, 518]} sizes="(min-width: 960px) 200px, 120px" loading="lazy" />
+              </span>
+              <span class="nw-meta"><span>{place(n.place)}</span><time datetime={iso(n.date)}>{day(n.date)}</time></span>
+              <span class="nw-row__title">{n.title}</span>
+              <Icon name="arrow" class="nw-row__go" />
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <nav class="nw-more" aria-label="More from Media">
+        <a href="/media/press"><span>Press</span><small>Flemingo in the trade press</small><Icon name="arrow" /></a>
+        <a href="/media/gallery"><span>Gallery</span><small>Stores, promotions and events</small><Icon name="arrow" /></a>
+      </nav>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nw-meta { display: flex; flex-wrap: wrap; gap: 0 0.9rem; font-size: var(--t-small); color: var(--ink-2); }
+  .nw-meta > :first-child { color: var(--red-ink); font-weight: 500; }
+
+  /* the newest story, set large */
+  .nw-lead__link { display: grid; gap: 2rem var(--gap); text-decoration: none; padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .nw-lead__img { margin: 0; aspect-ratio: 518 / 299; max-width: 518px; width: 100%; }
+  .nw-lead__img :global(img) { transition: scale 0.9s var(--ease-out); }
+  .nw-lead__text { display: grid; gap: 1.1rem; align-content: center; }
+  .nw-lead__title { font: 300 clamp(1.9rem, 1.3rem + 2vw, 3.2rem)/1.04 var(--f-display); letter-spacing: -0.04em; max-width: 24ch; transition: color 0.25s; }
+  .nw-lead__excerpt { color: var(--ink-2); max-width: 56ch; }
+  @media (hover: hover) { .nw-lead__link:hover .nw-lead__title { color: var(--red-ink); } .nw-lead__link:hover .nw-lead__img :global(img) { scale: 1.04; } }
+  @media (min-width: 1000px) {
+    .nw-lead__link { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; }
+    .nw-lead__img { grid-column: 1 / span 5; }
+    .nw-lead__text { grid-column: 7 / span 6; }
+  }
+
+  /* the rest, as rows */
+  .nw-row { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.4rem 1.2rem; align-items: center; padding: 1.4rem 0; text-decoration: none; }
+  .nw-row__img { grid-row: 1 / span 2; aspect-ratio: 518 / 299; margin: 0; }
+  .nw-row__img :global(img) { transition: scale 0.9s var(--ease-out); }
+  .nw-row .nw-meta { align-self: end; }
+  .nw-row__title { grid-column: 2; align-self: start; font: 400 clamp(1.1rem, 0.95rem + 0.6vw, 1.5rem)/1.25 var(--f-display); letter-spacing: -0.015em; transition: color 0.25s; }
+  .nw-row :global(.nw-row__go) { display: none; }
+  @media (hover: hover) { .nw-row:hover .nw-row__title { color: var(--red-ink); } .nw-row:hover .nw-row__img :global(img) { scale: 1.05; } .nw-row:hover :global(.nw-row__go) { transform: translateX(4px); } }
+  @media (min-width: 900px) {
+    .nw-row { grid-template-columns: 12.5rem 13rem minmax(0, 1fr) 24px; gap: 0 var(--gap); padding: 1.6rem 0; }
+    .nw-row__img { grid-row: auto; }
+    .nw-row .nw-meta { align-self: center; flex-direction: column; gap: 0.2rem; }
+    .nw-row__title { grid-column: auto; align-self: center; max-width: 40ch; }
+    .nw-row :global(.nw-row__go) { display: block; width: 22px; height: 22px; color: var(--red); transition: transform 0.4s var(--ease-out); }
+  }
+
+  .nw-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-top: clamp(4rem, 8vw, 6rem); }
+  .nw-more a { position: relative; display: grid; gap: 0.35rem; align-content: center; min-height: 112px; padding: 1.3rem 4rem 1.3rem 1.5rem; background: #fff; border-radius: 18px; text-decoration: none; transition: background-color 0.3s, color 0.3s; }
+  .nw-more span { font: 400 1.35rem/1.15 var(--f-display); letter-spacing: -0.02em; }
+  .nw-more small { font-size: var(--t-small); color: var(--ink-2); transition: color 0.3s; }
+  .nw-more a :global(svg) { position: absolute; right: 1.4rem; top: 50%; translate: 0 -50%; width: 22px; height: 22px; color: var(--red); transition: transform 0.4s var(--ease-out); }
+  @media (hover: hover) { .nw-more a:hover { background: var(--ink); color: var(--porcelain); } .nw-more a:hover small { color: var(--mist); } .nw-more a:hover :global(svg) { transform: translateX(4px); } }
+</style>

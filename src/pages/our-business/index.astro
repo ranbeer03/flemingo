@@ -1,0 +1,168 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Frame from '../../components/Frame.astro';
+import Icon from '../../components/Icon.astro';
+import { pic } from '../../lib/img';
+import { crossings } from '../../data/site';
+
+const xingImg: Record<string, string> = { airports: 'go-entrance', cruise: 'crossing-sea', inflight: 'crossing-inflight', diplomatic: 'diplomatic', speciality: 'convenience', fnb: 'coffee-corner' };
+const xingAlt: Record<string, string> = {
+  airports: 'The entrance of a Go Duty Free by Flemingo store, its liquor wall lit beneath a slatted ceiling',
+  cruise: 'A cruise ship moored in a calm harbour at dusk',
+  inflight: 'An inflight duty free trolley in a quiet aircraft cabin at night',
+  diplomatic: 'A diplomatic duty free store with Tissot and ck watch cases',
+  speciality: 'A convenience and gifts store with food, sweets and toys on tidy shelves',
+  fnb: 'A Coffee Corner counter with pendant lights and a pastry case',
+};
+// The old formats page's own channel list, in its order, pointing at the spreads below.
+const channels = [
+  { id: 'airports', label: 'Duty free at airports, seaports and border crossings' },
+  { id: 'cruise', label: 'Cruise retail' },
+  { id: 'inflight', label: 'Inflight retail' },
+  { id: 'fnb', label: 'Food and beverage services' },
+  { id: 'speciality', label: 'Speciality retail: fashion, luxury, electronics, supermarkets and convenience' },
+  { id: 'diplomatic', label: 'Downtown diplomatic duty free stores' },
+];
+// Composition per spread, so the page never reads as a ladder: frame size, side and shape change each time.
+type V = 'big' | 'right' | 'portrait' | 'pair' | 'pano' | 'bleed';
+const layout: Record<string, { v: V; ratio: string; night?: boolean; small?: { img: string; alt: string } }> = {
+  airports: { v: 'big', ratio: '3 / 2' },
+  cruise: { v: 'right', ratio: '3 / 2' },
+  inflight: { v: 'portrait', ratio: '4 / 5' },
+  diplomatic: { v: 'pair', ratio: '4 / 5', night: true, small: { img: 'diplomatic-2', alt: 'Toiletries and personal care aisles in a diplomatic duty free store' } },
+  speciality: { v: 'pano', ratio: '21 / 9' },
+  fnb: { v: 'bleed', ratio: '16 / 10' },
+};
+---
+<Base title="Formats" description="Flemingo is one of the most diverse travel retail operators: duty free at airports, seaports and land borders, cruise and inflight retail, diplomatic duty free, speciality and duty paid stores, and food and beverage.">
+  <PageHead
+    title="Every way across a border."
+    lead="Since 1997 Flemingo has opened a shop wherever travellers cross: on the ground, at sea, in the air and for the diplomatic community."
+    crumbs={[{ label: 'Business', href: '/our-business' }, { label: 'Formats' }]}
+    image={pic('duty-free-hall')}
+    alt="A wide Flemingo duty free floor with a curved cash desk and beauty and fragrance counters"
+    image2={pic('hero-macro')}
+    alt2="A crystal perfume bottle and a whisky tumbler with a red silk ribbon"
+  />
+
+  <section class="section fm-intro" data-nav-theme="light" aria-label="Our channels">
+    <div class="wrap fm-intro__grid">
+      <p class="statement fm-intro__lede" data-reveal>Flemingo is one of the most diverse travel retail operators, with business across several different channels.</p>
+      <ul class="rows fm-intro__list" data-stagger>
+        {channels.map((c) => (
+          <li data-reveal>
+            <a href={`#${c.id}`}><Icon name={c.id} class="fm-ico" /><span>{c.label}</span><Icon name="arrow" class="fm-go" /></a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {crossings.map((c) => {
+    const l = layout[c.id];
+    return (
+      <section id={c.id} class:list={['fm', `fm--${l.v}`, { night: l.night }]} data-nav-theme={l.night ? 'dark' : 'light'} aria-labelledby={`fm-${c.id}`}>
+        <div class="wrap fm__grid">
+          <div class="fm__media">
+            <Frame src={pic(xingImg[c.id])} alt={xingAlt[c.id]} ratio={l.ratio} sizes={l.v === 'pano' ? '(min-width: 1520px) 1520px, 100vw' : '(min-width: 960px) 60vw, 100vw'} reveal="rise" parallax={0.1} class="fm__big" />
+            {l.small && (
+              <Frame src={pic(l.small.img)} alt={l.small.alt} ratio="1" sizes="(min-width: 960px) 22vw, 46vw" reveal="rise" class="fm__small" />
+            )}
+          </div>
+          <div class="fm__text">
+            <h2 class="fm__name" id={`fm-${c.id}`} data-split>{c.name}</h2>
+            <p class="fm__body" data-reveal>{c.text}</p>
+            <ul class="rows fm__lines" data-stagger>
+              {c.lines.map((x) => <li data-reveal>{x}</li>)}
+            </ul>
+            <p class="fm__till" data-reveal><Icon name={c.id} class="fm-ico" /><span>Shown at the till</span><strong>{c.doc}</strong></p>
+            {c.href && <a class="link link--red" href={c.href} data-reveal>Cruise lines and ships <Icon name="arrow" /></a>}
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="section fm-next" data-nav-theme="light" aria-label="More about our business">
+    <nav class="wrap fm-next__grid" aria-label="More about our business">
+      <a href="/our-business/our-stores"><span>Our stores</span><small>Duty free, diplomatic, duty paid, boutique, F&amp;B</small><Icon name="arrow" /></a>
+      <a href="/our-business/cruise-ships"><span>Cruise lines and ships</span><small>Thirteen lines, through Harding Retail</small><Icon name="arrow" /></a>
+      <a href="/our-presence"><span>Our presence</span><small>Where we operate</small><Icon name="arrow" /></a>
+    </nav>
+  </section>
+</Base>
+
+<style>
+  /* intro: the statement and the old page's channel list, each a jump to its spread */
+  .fm-intro__grid { display: grid; gap: 3rem; }
+  .fm-intro__lede { max-width: 22ch; }
+  .fm-intro__list a { display: grid; grid-template-columns: 28px 1fr 22px; gap: 1rem; align-items: center; min-height: 64px; padding: 0.9rem 0; text-decoration: none; font-weight: 500; transition: color 0.25s; }
+  .fm-intro__list :global(.fm-ico) { width: 24px; height: 24px; color: var(--red); }
+  .fm-intro__list :global(.fm-go) { width: 20px; height: 20px; color: var(--ink-2); transition: transform 0.4s var(--ease-out), color 0.25s; }
+  @media (hover: hover) { .fm-intro__list a:hover { color: var(--red-ink); } .fm-intro__list a:hover :global(.fm-go) { transform: translateX(4px); color: var(--red); } }
+  @media (min-width: 1000px) {
+    .fm-intro__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+    .fm-intro__lede { grid-column: 1 / span 6; }
+    .fm-intro__list { grid-column: 7 / span 6; }
+  }
+
+  /* spreads */
+  .fm { padding-block: clamp(4rem, 3rem + 5vw, 8rem); scroll-margin-top: var(--nav-h); }
+  .fm.night { padding-block: var(--section); }
+  .fm + .fm:not(.night) { padding-top: clamp(2rem, 1rem + 4vw, 5rem); }
+  .fm.night + .fm { padding-top: clamp(4rem, 3rem + 5vw, 8rem); }
+  .fm__grid { display: grid; gap: 2.4rem; align-items: center; }
+  .fm__media { position: relative; }
+  .fm__text { display: grid; gap: 1.2rem; align-content: start; }
+  .fm__name { font: 300 clamp(2rem, 1.3rem + 2.2vw, 3.3rem)/1.02 var(--f-display); letter-spacing: -0.04em; max-width: 14ch; }
+  .fm__body { color: var(--ink-2); max-width: 46ch; }
+  .night .fm__body { color: var(--mist); }
+  .fm__lines { margin-top: 0.4rem; max-width: 30rem; }
+  .fm__lines li { padding: 0.75rem 0; font-size: var(--t-small); }
+  .fm__till { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; font-size: var(--t-small); color: var(--ink-2); }
+  .night .fm__till { color: var(--mist); }
+  .fm__till :global(.fm-ico) { width: 22px; height: 22px; color: var(--red); }
+  .night .fm__till :global(.fm-ico) { color: var(--red-glow); }
+  .fm__till strong { font-weight: 500; color: var(--ink); background: #fff; border-radius: 999px; padding: 0.3rem 0.85rem; box-shadow: 0 0 0 1px var(--line); }
+  .night .fm__till strong { color: var(--porcelain); background: var(--night-2); box-shadow: 0 0 0 1px var(--line-night); }
+  /* the pair: a small square over the big frame's corner */
+  .fm--pair .fm__media { padding-bottom: 4rem; }
+  .fm--pair :global(.fm__big) { width: 84%; margin-left: auto; }
+  .fm--pair :global(.fm__small) { position: absolute; left: 0; bottom: 0; width: 44%; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.75); }
+  @media (max-width: 959px) {
+    .fm--portrait :global(.fm__big) { width: 78%; }
+    .fm--pano :global(.fm__big .frame) { aspect-ratio: 3 / 2 !important; }
+  }
+  @media (min-width: 960px) {
+    .fm__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .fm--big .fm__media { grid-column: 1 / span 8; }
+    .fm--big .fm__text { grid-column: 9 / span 4; align-self: end; }
+    .fm--right .fm__media { grid-column: 6 / span 7; grid-row: 1; }
+    .fm--right .fm__text { grid-column: 1 / span 4; grid-row: 1; }
+    .fm--portrait .fm__media { grid-column: 2 / span 5; }
+    .fm--portrait .fm__text { grid-column: 8 / span 4; }
+    .fm--pair .fm__media { grid-column: 6 / span 7; grid-row: 1; }
+    .fm--pair .fm__text { grid-column: 1 / span 4; grid-row: 1; }
+    .fm--pair :global(.fm__big) { width: 78%; }
+    .fm--pair :global(.fm__small) { width: 40%; }
+    /* the panorama: frame across the grid, words below in two columns */
+    .fm--pano .fm__grid { row-gap: 3rem; align-items: start; }
+    .fm--pano .fm__media { grid-column: 1 / -1; }
+    .fm--pano .fm__text { grid-column: 1 / -1; grid-template-columns: subgrid; row-gap: 1.2rem; }
+    .fm--pano .fm__name { grid-column: 1 / span 5; grid-row: 1 / span 3; }
+    .fm--pano .fm__text > :not(.fm__name) { grid-column: 7 / span 6; }
+    /* the bleed: the frame runs off the right edge of the page */
+    .fm--bleed .fm__media { grid-column: 5 / span 8; grid-row: 1; margin-right: calc(-1 * max(var(--m), (100vw - var(--max)) / 2)); }
+    .fm--bleed .fm__text { grid-column: 1 / span 4; grid-row: 1; }
+  }
+
+  /* next */
+  .fm-next { padding-top: clamp(2rem, 1rem + 4vw, 5rem); }
+  .fm-next__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+  .fm-next__grid a { position: relative; display: grid; gap: 0.35rem; align-content: center; min-height: 112px; padding: 1.3rem 4rem 1.3rem 1.5rem; background: #fff; border-radius: 18px; text-decoration: none; transition: background-color 0.3s, color 0.3s; }
+  .fm-next__grid span { font: 400 1.35rem/1.15 var(--f-display); letter-spacing: -0.02em; }
+  .fm-next__grid small { font-size: var(--t-small); color: var(--ink-2); transition: color 0.3s; }
+  .fm-next__grid a :global(svg) { position: absolute; right: 1.4rem; top: 50%; translate: 0 -50%; width: 22px; height: 22px; color: var(--red); transition: transform 0.4s var(--ease-out); }
+  @media (hover: hover) { .fm-next__grid a:hover { background: var(--ink); color: var(--porcelain); } .fm-next__grid a:hover small { color: var(--mist); } .fm-next__grid a:hover :global(svg) { transform: translateX(4px); } }
+</style>

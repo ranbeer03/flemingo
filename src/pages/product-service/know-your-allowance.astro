@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Allowance from '../../components/Allowance.astro';
+import Icon from '../../components/Icon.astro';
+import { pic } from '../../lib/img';
+import allowances from '../../data/allowances.json';
+const cols = ['Cigarettes', 'Cigars', 'Tobacco', 'Spirit', 'Wine', 'Perfume'];
+const cell = (rows: string[][], k: string) => rows.find((r) => r[0] === k)?.[1] ?? '';
+---
+<Base title="Know your allowance" description="Duty free allowances for travellers to 55 countries: cigarettes, cigars, tobacco, spirits, wine and perfume. Choose your destination and see what you can carry.">
+  <PageHead
+    title="Know your allowance."
+    lead="What you can carry duty free depends on where you land. Choose your destination and your pass fills with that country’s allowance."
+    crumbs={[{ label: 'Shop & travel', href: '/product-service/our-brands' }, { label: 'Know your allowance' }]}
+    image={pic('crossing-inflight')}
+    alt="An inflight duty free trolley in a quiet aircraft cabin at night"
+    image2={pic('liquor-wall')}
+    alt2="A wall of whisky and bourbon bottles in neat rows on lit shelves"
+  />
+
+  <section class="section stone" data-nav-theme="light">
+    <div class="wrap">
+      <Allowance id="page-allow" />
+    </div>
+  </section>
+
+  <section class="section" id="all" aria-labelledby="all-title" data-nav-theme="light">
+    <div class="wrap">
+      <div class="kya__head">
+        <h2 class="h2" id="all-title" data-split>Every country on file.</h2>
+        <p class="lead" data-reveal>Allowances are per adult traveller, as published on our previous site. “or” means the allowance is shared with the line above it. Rules change, so check with the customs authority of your destination before you fly.</p>
+      </div>
+      <div class="kya__scroll" tabindex="0" role="region" aria-labelledby="all-title">
+        <table class="kya__table">
+          <thead>
+            <tr><th scope="col">Country</th>{cols.map((c) => <th scope="col">{c}</th>)}</tr>
+          </thead>
+          <tbody>
+            {allowances.map((a) => (
+              <tr>
+                <th scope="row"><button type="button" class="kya__pick" data-pick={a.country}>{a.country}<Icon name="arrow-up-right" /></button></th>
+                {cols.map((c) => <td>{cell(a.rows, c)}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .kya__head { display: grid; gap: 1.4rem 4rem; margin-bottom: 2.5rem; align-items: end; }
+  @media (min-width: 960px) { .kya__head { grid-template-columns: 1fr 1fr; } }
+  .kya__scroll { overflow-x: auto; overscroll-behavior-x: contain; background: #fff; border-radius: 20px; box-shadow: 0 0 0 1px var(--line); }
+  .kya__scroll:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  .kya__table { width: 100%; min-width: 860px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .kya__table th, .kya__table td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--line); font-size: var(--t-small); vertical-align: top; }
+  .kya__table thead th { position: sticky; top: 0; background: var(--ink); color: #fff; font-weight: 500; font-size: var(--t-small); }
+  .kya__table tbody th { position: sticky; left: 0; background: #fff; box-shadow: 1px 0 0 var(--line); }
+  .kya__table tbody tr:hover td, .kya__table tbody tr:hover th { background: var(--porcelain); }
+  .kya__pick { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 40px; background: none; border: 0; padding: 0; cursor: pointer; font: 500 1rem var(--f-text); color: var(--ink); text-align: left; }
+  .kya__pick :global(svg) { width: 15px; height: 15px; color: var(--red); opacity: 0; transition: opacity 0.2s; }
+  .kya__pick:hover { color: var(--red-ink); }
+  .kya__pick:hover :global(svg), .kya__pick:focus-visible :global(svg) { opacity: 1; }
+</style>
+
+<script>
+  // a country in the table puts itself on the slip
+  document.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => {
+    const slip = document.querySelector<HTMLElement>('[data-allow]');
+    if (!slip) return;
+    slip.dispatchEvent(new CustomEvent('allow:set', { detail: b.dataset.pick }));
+    const l = (window as any).__lenis;
+    l ? l.scrollTo(slip, { offset: -120, duration: 1.1, easing: (x: number) => 1 - Math.pow(1 - x, 4) }) : slip.scrollIntoView({ block: 'center' });
+  }));
+</script>

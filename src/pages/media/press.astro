@@ -1,0 +1,125 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Icon from '../../components/Icon.astro';
+import { Picture } from 'astro:assets';
+import { pic, img } from '../../lib/img';
+import { recentPress } from '../../data/site';
+import press from '../../data/press.json';
+import { day, iso, newestFirst } from './_when';
+
+const latest = [...recentPress].sort((a, b) => Date.parse(`1 ${b.date}`) - Date.parse(`1 ${a.date}`));
+const byYear = Object.entries(
+  newestFirst(press).reduce<Record<string, typeof press>>((acc, p) => {
+    const y = p.date.slice(-4);
+    (acc[y] ??= []).push(p);
+    return acc;
+  }, {}),
+).sort((a, b) => +b[0] - +a[0]);
+---
+<Base title="Press" description="Flemingo International in the trade and business press: TRBusiness, The Moodie Davitt Report, DFNI, Entrepreneur and more.">
+  <PageHead
+    title="Flemingo in the press."
+    lead="What the travel retail trade and the business press have written about us, newest first, with a link to every original."
+    crumbs={[{ label: 'Media', href: '/media/news-events' }, { label: 'Press' }]}
+    image={pic('int-press')}
+    alt="A folded newspaper and an espresso on a cafe table in morning light"
+  />
+
+  <section class="section pz-latest" data-nav-theme="light" aria-labelledby="pz-latest-title">
+    <div class="wrap pz-latest__grid">
+      <h2 class="h2" id="pz-latest-title" data-split>Latest.</h2>
+      <ul class="pz-latest__list" data-stagger>
+        {latest.map((p) => (
+          <li data-reveal>
+            <a class="pz-feat" href={p.href} target="_blank" rel="noopener">
+              <span class="pz-meta"><span>{p.source}</span><span>{p.date}</span><span>{p.place}</span></span>
+              <span class="pz-feat__title">{p.title}</span>
+              <span class="pz-feat__go">Read on {p.source} <Icon name="arrow-up-right" /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="pz-archive" data-nav-theme="light" aria-labelledby="pz-archive-title">
+    <div class="wrap">
+      <h2 class="sr-only" id="pz-archive-title">Archive</h2>
+      {byYear.map(([year, items]) => (
+        <section class="pz-year" aria-labelledby={`y-${year}`}>
+          <h3 class="pz-year__n tnum" id={`y-${year}`}>{year}</h3>
+          <ul class="pz-year__list">
+            {items.map((p) => (
+              <li class="pz-item" data-reveal>
+                <a class="pz-item__img frame" href={`/media/pressdetails/${p.slug}`} tabindex="-1" aria-hidden="true">
+                  <Picture src={img(p.image)} alt="" formats={['avif', 'webp']} widths={[260, 518]} sizes="(min-width: 900px) 180px, 120px" loading="lazy" />
+                </a>
+                <div class="pz-item__text">
+                  <p class="pz-meta"><span>{p.place}</span><time datetime={iso(p.date)}>{day(p.date)}</time></p>
+                  <h4 class="pz-item__title"><a href={`/media/pressdetails/${p.slug}`}>{p.title}</a></h4>
+                </div>
+                {p.links.length > 0 && (
+                    <ul class="pz-src">
+                      {p.links.map((l, i) => <li><a href={l.url} target="_blank" rel="noopener">{p.links.slice(0, i).some((x) => x.source === l.source) ? 'Another on' : 'Read on'} {l.source}<Icon name="arrow-up-right" /></a></li>)}
+                    </ul>
+                  )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pz-meta { display: flex; flex-wrap: wrap; gap: 0 0.9rem; font-size: var(--t-small); color: var(--ink-2); }
+  .pz-meta > :first-child { color: var(--red-ink); font-weight: 500; }
+
+  /* latest: two recent pieces, set large */
+  .pz-latest__grid { display: grid; gap: 2rem var(--gap); }
+  .pz-latest__list { list-style: none; display: grid; gap: var(--gap); }
+  .pz-feat { display: grid; gap: 1rem; align-content: space-between; min-height: 100%; padding: clamp(1.5rem, 3vw, 2.5rem); background: #fff; border-radius: 24px; text-decoration: none; transition: background-color 0.35s, color 0.35s; }
+  .pz-feat__title { font: 300 clamp(1.6rem, 1.2rem + 1.4vw, 2.5rem)/1.1 var(--f-display); letter-spacing: -0.03em; }
+  .pz-feat__go { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500; color: var(--red-ink); min-height: 44px; transition: color 0.35s; }
+  .pz-feat__go :global(svg) { width: 1.1em; height: 1.1em; transition: transform 0.4s var(--ease-out); }
+  @media (hover: hover) {
+    .pz-feat:hover { background: var(--ink); color: var(--porcelain); }
+    .pz-feat:hover .pz-meta, .pz-feat:hover .pz-meta > :first-child { color: var(--mist); }
+    .pz-feat:hover .pz-feat__go { color: var(--red-glow); }
+    .pz-feat:hover .pz-feat__go :global(svg) { transform: translate(3px, -3px); }
+  }
+  @media (min-width: 1000px) {
+    .pz-latest__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .pz-latest__grid .h2 { grid-column: 1 / span 3; }
+    .pz-latest__list { grid-column: 4 / span 9; grid-template-columns: 1fr 1fr; }
+  }
+
+  /* archive: the year holds its column while its pieces pass */
+  .pz-archive { padding-bottom: var(--section); }
+  .pz-year { display: grid; gap: 1rem var(--gap); padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--ink); }
+  .pz-year + .pz-year { margin-top: clamp(3rem, 6vw, 5rem); }
+  .pz-year__n { font: 300 clamp(3.4rem, 2.2rem + 4vw, 6rem)/0.9 var(--f-display); letter-spacing: -0.05em; align-self: start; }
+  .pz-year__list { list-style: none; }
+  .pz-item { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1.2rem; padding: 1.4rem 0; border-bottom: 1px solid var(--line); }
+  .pz-item:first-child { padding-top: 0.4rem; }
+  .pz-item__img { aspect-ratio: 518 / 299; align-self: start; }
+  .pz-item__img :global(img) { transition: scale 0.9s var(--ease-out); }
+  .pz-item__text { display: grid; gap: 0.5rem; align-content: start; }
+  .pz-item__title { font: 400 clamp(1.15rem, 1rem + 0.55vw, 1.5rem)/1.25 var(--f-display); letter-spacing: -0.015em; max-width: 44ch; }
+  .pz-item__title a { text-decoration: none; transition: color 0.25s; }
+  .pz-item__title a:hover { color: var(--red-ink); }
+  @media (hover: hover) { .pz-item:hover .pz-item__img :global(img) { scale: 1.05; } }
+  .pz-src { grid-column: 1 / -1; list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .pz-src a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 1rem; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); font-size: var(--t-small); font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color 0.25s, color 0.25s, box-shadow 0.25s; }
+  .pz-src a :global(svg) { width: 15px; height: 15px; color: var(--red); transition: color 0.25s; }
+  @media (hover: hover) { .pz-src a:hover { background: var(--ink); color: var(--porcelain); box-shadow: inset 0 0 0 1px var(--ink); } .pz-src a:hover :global(svg) { color: var(--red-glow); } }
+  @media (min-width: 900px) {
+    .pz-year { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .pz-year__n { grid-column: 1 / span 3; position: sticky; top: calc(var(--nav-h) + 2rem); }
+    .pz-year__list { grid-column: 4 / span 9; }
+    .pz-item { grid-template-columns: 11rem minmax(0, 1fr); gap: 0.9rem var(--gap); padding: 1.8rem 0; }
+    .pz-src { grid-column: 2; }
+  }
+</style>

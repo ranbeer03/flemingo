@@ -1,0 +1,66 @@
+---
+// The CV form, shared by the openings page and each role's apply page.
+import Select from '../../../components/Select.astro';
+import Icon from '../../../components/Icon.astro';
+interface Props { code?: string; role?: string; country?: string }
+const { code, role, country = '' } = Astro.props;
+// the old careers page's country list
+const countries = ['Australia', 'Belgium', 'Burundi', 'Cape Verde', 'France', 'Germany', 'India', 'Italy', 'Lebanon', 'Maldives', 'Mauritius', 'Mozambique', 'Nepal', 'Netherlands', 'Poland', 'Romania', 'Rwanda', 'South Africa', 'Sri Lanka', 'Turkey', 'UAE', 'Uganda', 'UK', 'Ukraine', 'USA', 'Zambia'];
+const done = role ? `Your application for ${role} (${code}) is with Flemingo.` : 'Your CV is with Flemingo.';
+---
+<form class="form card cv" data-form="Career application" data-done={done} method="post" enctype="multipart/form-data" novalidate>
+  {code && <input type="hidden" name="job_code" value={code} />}
+  {role && <input type="hidden" name="role" value={role} />}
+  <div class="cv__head">
+    <h2 class="h3">{role ? `Apply for ${role}` : 'Send us your CV'}</h2>
+    <p class="label">{code ? `Job code ${code}` : 'Fields marked * are required'}</p>
+  </div>
+  <div class="form__row form__row--2">
+    <div class="field" data-field>
+      <label class="field__label" for="cv-name">Name<span class="field__req" aria-hidden="true"> *</span></label>
+      <input id="cv-name" name="name" autocomplete="name" required aria-describedby="cv-name-err" />
+      <p class="field__error" id="cv-name-err" data-error hidden></p>
+    </div>
+    <div class="field" data-field>
+      <label class="field__label" for="cv-email">Email<span class="field__req" aria-hidden="true"> *</span></label>
+      <input id="cv-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="cv-email-err" />
+      <p class="field__error" id="cv-email-err" data-error hidden></p>
+    </div>
+  </div>
+  <div class="form__row form__row--2">
+    <div class="field" data-field>
+      <label class="field__label" for="cv-phone">Phone</label>
+      <input id="cv-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="cv-phone-err" />
+      <p class="field__error" id="cv-phone-err" data-error hidden></p>
+    </div>
+    <Select name="country" id="cv-country" label="Country of interest" options={countries} value={countries.includes(country) ? country : ''} placeholder="Choose a country" />
+  </div>
+  <div class="field" data-field>
+    <span class="field__label" id="cv-file-label">CV<span class="field__req" aria-hidden="true"> *</span></span>
+    <div class="file">
+      <input id="cv-file" name="cv" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required aria-labelledby="cv-file-label cv-file-btn" aria-describedby="cv-file-hint cv-file-err" />
+      <label class="file__btn" id="cv-file-btn" for="cv-file"><Icon name="plus" />Attach your CV</label>
+      <span class="file__name" aria-live="polite">No file chosen</span>
+    </div>
+    <p class="field__hint" id="cv-file-hint">PDF, DOC or DOCX, up to 1 MB.</p>
+    <p class="field__error" id="cv-file-err" data-error hidden></p>
+  </div>
+  <div class="field" data-field>
+    <label class="field__label" for="cv-msg">Message</label>
+    <textarea id="cv-msg" name="message" rows="5" aria-describedby="cv-msg-hint"></textarea>
+    <p class="field__hint" id="cv-msg-hint">{role ? 'Anything you would like us to know about you and this role.' : 'The kind of role you are looking for, and anything else you would like us to know.'}</p>
+  </div>
+  <div class="form__foot">
+    <button class="btn" type="submit" disabled>{role ? 'Send application' : 'Send CV'} <Icon name="arrow" /></button>
+    <p class="form__note">We use your details only to consider you for roles at Flemingo. See our <a href="/privacy-policy">privacy policy</a>.</p>
+  </div>
+</form>
+
+<style>
+  .cv__head { display: grid; gap: 0.4rem; margin-bottom: 0.4rem; }
+  .cv :global(.file__btn svg) { width: 18px; height: 18px; color: var(--red); }
+</style>
+
+<script>
+  import '../../../scripts/forms.ts';
+</script>

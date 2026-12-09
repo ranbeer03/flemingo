@@ -1,0 +1,100 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import { Picture } from 'astro:assets';
+import { img } from '../../../lib/img';
+import news from '../../../data/news.json';
+import { day, iso, newestFirst, place } from '../_when';
+
+export function getStaticPaths() {
+  const all = newestFirst(news);
+  // newer is the story before this one in the list, older the one after
+  return all.map((n, i) => ({ params: { slug: n.slug }, props: { n, newer: all[i - 1] ?? null, older: all[i + 1] ?? null } }));
+}
+type N = (typeof news)[number];
+const { n, newer, older } = Astro.props as { n: N; newer: N | null; older: N | null };
+const [first, ...body] = n.body;
+---
+<Base title={n.title} description={first.slice(0, 155)}>
+  <article class="ar">
+    <header class="ar__head" data-nav-theme="light">
+      <div class="wrap">
+        <nav aria-label="Breadcrumb" class="ar__crumbs">
+          <ol class="crumbs">
+            <li><a href="/">Home</a></li>
+            <li><a href="/media/news-events">News and events</a></li>
+          </ol>
+        </nav>
+        <div class="ar__grid">
+          <div class="ar__titles">
+            <p class="ar__meta"><span>{place(n.place)}</span><time datetime={iso(n.date)}>{day(n.date)}</time></p>
+            <h1 class="ar__title">{n.title}</h1>
+          </div>
+          <figure class="ar__img">
+            <div class="frame"><Picture src={img(n.image)} alt="" formats={['avif', 'webp']} widths={[518]} sizes="518px" loading="eager" /></div>
+          </figure>
+        </div>
+      </div>
+    </header>
+
+    <section class="ar__body" data-nav-theme="light">
+      <div class="wrap ar__body-grid">
+        <div class="prose ar__prose">
+          <p class="ar__first">{first}</p>
+          {body.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <nav class="ar-nav stone" data-nav-theme="light" aria-label="More stories">
+    <div class="wrap ar-nav__grid">
+      {older ? (
+        <a class="ar-nav__item" href={`/media/news/${older.slug}`} rel="prev">
+          <span class="ar-nav__dir"><Icon name="arrow" class="ar-nav__back" />Older story</span>
+          <span class="ar-nav__title">{older.title}</span>
+        </a>
+      ) : <span />}
+      {newer ? (
+        <a class="ar-nav__item ar-nav__item--next" href={`/media/news/${newer.slug}`} rel="next">
+          <span class="ar-nav__dir">Newer story<Icon name="arrow" /></span>
+          <span class="ar-nav__title">{newer.title}</span>
+        </a>
+      ) : <span />}
+    </div>
+    <div class="wrap ar-nav__all"><a class="link link--red" href="/media/news-events">All news and events <Icon name="arrow" /></a></div>
+  </nav>
+</Base>
+
+<style>
+  .ar__head { padding-top: calc(var(--nav-h) + clamp(2rem, 5vw, 4.5rem)); padding-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+  .ar__crumbs { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  .ar__grid { display: grid; gap: 2.4rem var(--gap); align-items: end; }
+  .ar__titles { display: grid; gap: 1.2rem; }
+  .ar__meta { display: flex; flex-wrap: wrap; gap: 0 1rem; font-size: var(--t-small); color: var(--ink-2); }
+  .ar__meta > :first-child { color: var(--red-ink); font-weight: 500; }
+  .ar__title { font: 300 clamp(2rem, 1.2rem + 2.6vw, 3.8rem)/1.04 var(--f-display); letter-spacing: -0.04em; max-width: 22ch; }
+  .ar__img { margin: 0; width: 100%; max-width: 518px; }
+  .ar__img .frame { aspect-ratio: 518 / 299; }
+  @media (min-width: 1000px) {
+    .ar__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .ar__titles { grid-column: 1 / span 7; }
+    .ar__img { grid-column: 8 / span 5; justify-self: end; }
+  }
+  .ar__body { padding-bottom: var(--section); }
+  .ar__body-grid { border-top: 1px solid var(--line); padding-top: clamp(2.5rem, 5vw, 4rem); }
+  .ar__prose { margin-inline: auto; }
+  .ar__first { font: 300 clamp(1.3rem, 1.1rem + 0.7vw, 1.7rem)/1.4 var(--f-display); letter-spacing: -0.015em; }
+
+  .ar-nav { padding-block: clamp(3rem, 6vw, 5rem); }
+  .ar-nav__grid { display: grid; gap: 1rem; }
+  .ar-nav__item { display: grid; gap: 0.6rem; align-content: start; padding: 1.5rem 1.6rem; min-height: 9rem; background: #fff; border-radius: 18px; text-decoration: none; transition: background-color 0.3s, color 0.3s; }
+  .ar-nav__dir { display: inline-flex; align-items: center; gap: 0.5rem; font-size: var(--t-small); font-weight: 500; color: var(--red-ink); transition: color 0.3s; }
+  .ar-nav__dir :global(svg) { width: 18px; height: 18px; }
+  .ar-nav__dir :global(.ar-nav__back) { rotate: 180deg; }
+  .ar-nav__title { font: 400 clamp(1.15rem, 1rem + 0.5vw, 1.45rem)/1.25 var(--f-display); letter-spacing: -0.015em; }
+  .ar-nav__item--next { text-align: right; justify-items: end; }
+  @media (hover: hover) { .ar-nav__item:hover { background: var(--ink); color: var(--porcelain); } .ar-nav__item:hover .ar-nav__dir { color: var(--red-glow); } }
+  @media (min-width: 800px) { .ar-nav__grid { grid-template-columns: 1fr 1fr; } }
+  .ar-nav__all { margin-top: 1.6rem; }
+</style>

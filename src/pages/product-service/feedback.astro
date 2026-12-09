@@ -1,0 +1,153 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Select from '../../components/Select.astro';
+import Icon from '../../components/Icon.astro';
+import { pic } from '../../lib/img';
+import { feedbackLocations } from '../../data/site';
+
+// The old feedback form's own lists.
+const isd = ['+1', '+7', '+20', '+27', '+30', '+31', '+32', '+33', '+39', '+40', '+41', '+43', '+44', '+45', '+48', '+49', '+55', '+60', '+61', '+62', '+63', '+64', '+65', '+66', '+81', '+82', '+86', '+90', '+91', '+92', '+98', '+213', '+216', '+218', '+225', '+230', '+233', '+234', '+238', '+248', '+249', '+250', '+251', '+254', '+255', '+256', '+257', '+258', '+260', '+356', '+357', '+380', '+852', '+880', '+960', '+961', '+962', '+965', '+966', '+967', '+968', '+971', '+973', '+974', '+977'];
+const rating = ['Excellent', 'Very good', 'Good', 'Fair', 'Poor'];
+const yesNo = ['Yes', 'No'];
+const serviceQs = [
+  { name: 'bill_received', label: 'Did you receive a bill for your purchase?' },
+  { name: 'staff_helpful', label: 'Were the staff helpful in giving you the right information?' },
+  { name: 'relevant_answers', label: 'Did they give relevant answers to your questions?' },
+];
+---
+<Base title="Feedback" description="Tell Flemingo about your visit to one of our stores: the service you received and whether you found the products you were looking for." noFooterCta>
+  <PageHead
+    title="Tell us about your visit."
+    lead="How the team served you, and whether you found what you came for. Every answer goes to our Dubai head office."
+    crumbs={[{ label: 'Shop & travel', href: '/product-service/our-brands' }, { label: 'Feedback' }]}
+    image={pic('int-giftwrap')}
+    alt="Hands wrapping a gift in red tissue paper on a store counter"
+  />
+
+  <section class="section fb" data-nav-theme="light" aria-label="Store feedback form">
+    <div class="wrap fb__grid">
+      <div class="fb__side">
+        <h2 class="h2" data-split>How did we do?</h2>
+        <p class="lead" data-reveal>Two short parts: the service at the store, then the products on the shelf. Only your name and email are required.</p>
+        <p class="fb__alt" data-reveal>Something else on your mind? <a class="link link--red" href="/contact-us#enquiry">Contact us <Icon name="arrow" /></a></p>
+      </div>
+
+      <form class="form card fb__form" data-form="Store feedback" data-done="Your feedback is with our Dubai head office. Thank you for taking the time." method="post" novalidate>
+        <div class="fb__part">
+          <h3 class="fb__title">Service</h3>
+          <div class="form__row form__row--2">
+            <div class="field" data-field>
+              <label class="field__label" for="f-name">Name<span class="field__req" aria-hidden="true"> *</span></label>
+              <input id="f-name" name="name" autocomplete="name" required aria-describedby="f-name-err" />
+              <p class="field__error" id="f-name-err" data-error hidden></p>
+            </div>
+            <div class="field" data-field>
+              <label class="field__label" for="f-email">Email<span class="field__req" aria-hidden="true"> *</span></label>
+              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-err" />
+              <p class="field__error" id="f-email-err" data-error hidden></p>
+            </div>
+          </div>
+          <div class="form__row form__row--isd">
+            <Select name="isd" label="Country code" options={isd} placeholder="Code" />
+            <div class="field" data-field>
+              <label class="field__label" for="f-mobile">Mobile</label>
+              <input id="f-mobile" name="mobile" type="tel" autocomplete="tel-national" inputmode="tel" aria-describedby="f-mobile-err" />
+              <p class="field__error" id="f-mobile-err" data-error hidden></p>
+            </div>
+          </div>
+          <fieldset class="field seg" data-field>
+            <legend class="field__label">How satisfied were you with the service at the store?</legend>
+            <div class="seg__opts">
+              {rating.map((r) => <label><input type="radio" name="service_rating" value={r} /><span>{r}</span></label>)}
+            </div>
+            <p class="field__error" data-error hidden></p>
+          </fieldset>
+          <Select name="store_location" label="Store location" options={feedbackLocations} placeholder="Choose a country" />
+          {serviceQs.map((q) => (
+            <fieldset class="field seg" data-field>
+              <legend class="field__label">{q.label}</legend>
+              <div class="seg__opts">
+                {yesNo.map((v) => <label><input type="radio" name={q.name} value={v} /><span>{v}</span></label>)}
+              </div>
+              <p class="field__error" data-error hidden></p>
+            </fieldset>
+          ))}
+          <div class="field" data-field>
+            <label class="field__label" for="f-remark-s">Remark or suggestion</label>
+            <textarea id="f-remark-s" name="service_remark" rows="4"></textarea>
+            <p class="field__error" data-error hidden></p>
+          </div>
+        </div>
+
+        <div class="fb__part">
+          <h3 class="fb__title">Product availability</h3>
+          <fieldset class="field seg" data-field>
+            <legend class="field__label">Did you find the product you were looking for?</legend>
+            <div class="seg__opts">
+              {yesNo.map((v) => <label><input type="radio" name="found_product" value={v} /><span>{v}</span></label>)}
+            </div>
+            <p class="field__error" data-error hidden></p>
+          </fieldset>
+          <div class="field" data-field>
+            <label class="field__label" for="f-missing">If not, which product were you looking for?</label>
+            <input id="f-missing" name="missing_product" />
+            <p class="field__error" data-error hidden></p>
+          </div>
+          <fieldset class="field seg" data-field>
+            <legend class="field__label">How would you rate the selection at our store?</legend>
+            <div class="seg__opts">
+              {rating.map((r) => <label><input type="radio" name="selection_rating" value={r} /><span>{r}</span></label>)}
+            </div>
+            <p class="field__error" data-error hidden></p>
+          </fieldset>
+          <div class="field" data-field>
+            <label class="field__label" for="f-stock">Is there anything in particular you would like us to stock?</label>
+            <input id="f-stock" name="stock_request" />
+            <p class="field__error" data-error hidden></p>
+          </div>
+          <fieldset class="field seg" data-field>
+            <legend class="field__label">Did you like the offers and promotions on our products?</legend>
+            <div class="seg__opts">
+              {yesNo.map((v) => <label><input type="radio" name="liked_offers" value={v} /><span>{v}</span></label>)}
+            </div>
+            <p class="field__error" data-error hidden></p>
+          </fieldset>
+          <div class="field" data-field>
+            <label class="field__label" for="f-remark-p">Remark or suggestion</label>
+            <textarea id="f-remark-p" name="product_remark" rows="4"></textarea>
+            <p class="field__error" data-error hidden></p>
+          </div>
+        </div>
+
+        <div class="form__foot">
+          <button class="btn" type="submit" disabled>Send feedback <Icon name="arrow" /></button>
+          <p class="form__note">We use your details only to follow up on this feedback. See our <a href="/privacy-policy">privacy policy</a>.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .fb__grid { display: grid; gap: 3rem; align-items: start; }
+  .fb__side { display: grid; gap: 1.4rem; align-content: start; }
+  .fb__side .h2 { max-width: 8ch; }
+  .fb__alt { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.6rem; color: var(--ink-2); }
+  @media (min-width: 1000px) {
+    .fb__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+    .fb__side { grid-column: 1 / span 4; position: sticky; top: calc(var(--nav-h) + 2rem); }
+    .fb__form { grid-column: 6 / span 7; }
+  }
+  .fb__form { gap: 0; }
+  .fb__part { display: grid; gap: 1.6rem; padding-bottom: 2.4rem; }
+  .fb__part + .fb__part { border-top: 1px solid var(--line); padding-top: 2.4rem; }
+  .fb__title { font: 300 clamp(1.7rem, 1.3rem + 1.2vw, 2.4rem)/1.05 var(--f-display); letter-spacing: -0.035em; }
+  .fb legend.field__label { padding: 0; margin-bottom: 0.6rem; }
+  .fb .form__foot { border-top: 1px solid var(--line); padding-top: 2rem; margin-top: 0; }
+  .fb__form :global(.form__summary) { margin-bottom: 1.8rem; }
+</style>
+
+<script>
+  import '../../scripts/forms.ts';
+</script>

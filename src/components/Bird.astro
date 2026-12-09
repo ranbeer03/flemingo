@@ -1,0 +1,5 @@
+---
+import { birdBox, birdPath } from '../lib/bird';
+const { class: cls = '' } = Astro.props;
+---
+<svg class={cls} viewBox={birdBox} aria-hidden="true" focusable="false"><path fill="currentColor" d={birdPath} /></svg>

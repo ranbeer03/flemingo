@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Icon from '../components/Icon.astro';
+import Globe from '../components/Globe.astro';
+import { pic } from '../lib/img';
+import { offices, regions } from '../data/site';
+
+const tel = (p: string) => 'tel:' + p.replace(/[^+\d]/g, '');
+---
+<Base title="Our presence" description="Where Flemingo operates: Africa, the Middle East, the Indian subcontinent, Europe, the Americas, Australia and at sea, run from Dubai, Seeduwa and Navi Mumbai." noFooterOffices>
+  <PageHead
+    title="Dubai at the centre."
+    lead="Our head office sits in the Jebel Ali Free Zone. Regional teams run the business from Sri Lanka and India, close to the stores they serve."
+    crumbs={[{ label: 'Business', href: '/our-business' }, { label: 'Our presence' }]}
+    image={pic('int-gulf-skyline')}
+    alt="A Gulf city skyline at blue hour across calm water"
+  />
+
+  <section class="pr night" data-nav-theme="dark" aria-labelledby="pr-title">
+    <div class="wrap pr__grid">
+      <div class="pr__globe">
+        <Globe />
+      </div>
+      <div class="pr__copy">
+        <h2 class="h2" id="pr-title" data-split>From Nairobi to the Caribbean.</h2>
+        <p class="lead" data-reveal>Flemingo began in 1997 with UN commissary shops in Nairobi. These are the regions and countries we serve.</p>
+        <ul class="rows pr__regions" data-stagger>
+          {regions.map((r) => (
+            <li data-reveal>
+              <h3 class="pr__rname">{r.name}</h3>
+              <p class="pr__note">{r.note}</p>
+              <ul class="pr__places">{r.places.map((p) => <li>{p}</li>)}</ul>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section pr-off" data-nav-theme="light" aria-labelledby="off-title">
+    <div class="wrap">
+      <div class="pr-off__head">
+        <h2 class="h2" id="off-title" data-split>Three offices.</h2>
+        <a class="link link--red" href="/contact-us#enquiry" data-reveal>Send an enquiry <Icon name="arrow" /></a>
+      </div>
+      <div class="pr-off__grid" data-stagger>
+        {offices.map((o) => (
+          <article class="pr-off__item" data-reveal>
+            <p class="pr-off__code" aria-hidden="true">{o.code}</p>
+            <p class="pr-off__role">{o.role}</p>
+            <h3 class="h3">{o.city}, {o.country}</h3>
+            <address>{o.lines.map((l) => <span>{l}</span>)}</address>
+            <ul class="pr-off__phones">
+              {o.phone.map((p) => <li><a href={tel(p)}>{p}</a></li>)}
+              <li class="pr-off__fax">Fax {o.fax}</li>
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pr { padding-block: var(--section); }
+  .pr__grid { display: grid; gap: 3rem; }
+  .pr__copy { display: grid; gap: 1.6rem; align-content: start; }
+  .pr__copy .h2 { max-width: 11ch; }
+  .pr__regions { margin-top: 0.8rem; }
+  .pr__regions > li { display: grid; gap: 0.55rem; padding: 1.6rem 0; }
+  .pr__rname { font: 300 clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem)/1.1 var(--f-display); letter-spacing: -0.03em; }
+  .pr__note { color: var(--mist); max-width: 52ch; }
+  .pr__places { list-style: none; display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; font-size: var(--t-small); font-weight: 500; }
+  .pr__places li { display: inline-flex; align-items: center; gap: 0.55rem; }
+  .pr__places li::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--red-glow); }
+  @media (min-width: 960px) {
+    .pr__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+    .pr__globe { grid-column: 1 / span 6; position: sticky; top: calc(var(--nav-h) + 2rem); }
+    .pr__copy { grid-column: 8 / span 5; }
+  }
+
+
+  /* offices: the airport codes in red, as on the contact page */
+  .pr-off__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
+  .pr-off__grid { display: grid; gap: 0 var(--gap); }
+  .pr-off__item { display: grid; gap: 0.4rem; align-content: start; padding: 2rem 0 2.4rem; border-top: 1px solid var(--line); }
+  .pr-off__code { font: 300 clamp(3.6rem, 2.4rem + 4vw, 6rem)/0.9 var(--f-display); letter-spacing: -0.05em; color: var(--red); margin-bottom: 1.2rem; }
+  .pr-off__role { font-size: var(--t-micro); color: var(--ink-2); }
+  .pr-off__item address { font-style: normal; display: grid; color: var(--ink-2); margin: 0.5rem 0 0.4rem; line-height: 1.55; }
+  .pr-off__phones { list-style: none; display: grid; }
+  .pr-off__phones a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .pr-off__phones a:hover { color: var(--red-ink); }
+  .pr-off__fax { color: var(--ink-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+  @media (min-width: 900px) { .pr-off__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
+
