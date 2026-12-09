@@ -42,43 +42,6 @@ const keyYears = [
 ---
 <Base title={site.name} description="Flemingo International is a Dubai-based duty free and travel retail operator, running stores at airports, seaports and land borders, on cruise ships, inflight and for the diplomatic community since 1997.">
 
-  <!-- the opening frame is the first thing painted: fetch it ahead of everything else on the page -->
-  <link slot="head" rel="preload" as="image" href="/film/runway-wide.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high" />
-  <link slot="head" rel="preload" as="image" href="/film/runway-tall.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high" />
-
-  <!-- Every load of the home page: the takeoff film plays, the runway lights become the logo, the logo flies into the nav and the site appears -->
-  <div class="intro" data-intro hidden>
-    <div class="intro__film" data-intro-film aria-hidden="true">
-      <picture>
-        <source media="(max-aspect-ratio: 1/1)" srcset="/film/runway-tall.webp" />
-        <img src="/film/runway-wide.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async" />
-      </picture>
-      <video data-wide="/film/runway-wide.mp4" data-tall="/film/runway-tall.mp4" muted playsinline preload="none" disablepictureinpicture></video>
-      <picture class="intro__plate" data-intro-plate>
-        <source media="(max-aspect-ratio: 1/1)" srcset="/film/runway-tall-plate.webp" />
-        <img src="/film/runway-wide-plate.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async" />
-      </picture>
-    </div>
-    <div class="intro__logo" data-intro-logo aria-hidden="true"><Logo /></div>
-    <button class="link intro__skip" type="button" data-intro-skip>Skip intro</button>
-  </div>
-  <script is:inline>
-    // decided before first paint, so the site never shows for a frame before the intro covers it; the film starts loading now.
-    // Every load and refresh plays it, always onto the hero; arriving from another page of the site does not.
-    (function () {
-      var d = document.documentElement, intro = document.currentScript.previousElementSibling;
-      if (!d.classList.contains('motion') || d.classList.contains('nav-in')) return;
-      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-      scrollTo(0, 0);
-      intro.hidden = false;
-      d.classList.add('intro-on');
-      var v = intro.querySelector('video');
-      v.src = matchMedia('(max-aspect-ratio: 1/1)').matches ? v.dataset.tall : v.dataset.wide;
-      v.preload = 'auto';
-      var p = v.play(); if (p) p.catch(function () {});
-    })();
-  </script>
-
   <!-- Hero: words on a clean ground, photographs composed beside them -->
   <section class="hero night" data-nav-theme="dark">
     <div class="wrap hero__grid">
@@ -105,23 +68,32 @@ const keyYears = [
     </ul>
   </section>
 
-  <!-- Photo to section: the Go Duty Free gate opens to full bleed, then the statement rises over it on a solid panel -->
-  <section class="open" data-open data-nav-theme="dark">
+  <!-- Film to section: the takeoff opens to full bleed and runs with the scroll; the runway's lights become the logo,
+       which rises to head the founding statement as the film gives way to night -->
+  <section class="open night" data-open data-nav-theme="dark">
     <div class="open__stage" data-open-stage>
-      <div class="open__img" data-open-img>
-        <Picture src={pic('go-sign')} alt="The Go Duty Free by Flemingo sign above an airport corridor, the gates signed beneath it" formats={['avif', 'webp']} widths={widthsFor(pic('go-sign'))} sizes="(max-width: 759px) 200vw, 100vw" loading="lazy" />
+      <div class="open__film" data-open-film>
+        <picture>
+          <source media="(max-aspect-ratio: 1/1)" srcset="/film/runway-tall.webp" />
+          <img src="/film/runway-wide.webp" alt="An airliner lifts off at dusk over a runway whose lights are laid out as the Flemingo logo" width="1920" height="1080" loading="lazy" decoding="async" />
+        </picture>
+        <video data-wide="/film/runway-wide.mp4" data-tall="/film/runway-tall.mp4" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+        <picture class="open__plate" data-open-plate aria-hidden="true">
+          <source media="(max-aspect-ratio: 1/1)" srcset="/film/runway-tall-plate.webp" />
+          <img src="/film/runway-wide-plate.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+        </picture>
       </div>
-      <div class="open__panel" data-open-panel data-nav-theme="light">
-        <div class="open__panel-in">
-          <p class="statement">Since 1997 Flemingo has opened shops wherever travellers cross a border: UN commissary shops in Nairobi first, then airports and seaports across Africa and India, cruise ships, aircraft cabins and diplomatic missions.</p>
-          <dl class="open__facts">
-            <div><dt>Founded</dt><dd>1997</dd></div>
-            <div><dt>Head office</dt><dd>Jebel Ali Free Zone, Dubai</dd></div>
-            <div><dt>Regional head office</dt><dd>Seeduwa, Sri Lanka</dd></div>
-            <div><dt>India office</dt><dd>Navi Mumbai</dd></div>
-          </dl>
-          <a class="link link--red" href="/the-company/overview">Our story <Icon name="arrow" /></a>
-        </div>
+      <div class="open__logo" data-open-logo aria-hidden="true"><Logo /></div>
+      <div class="wrap open__copy" data-open-copy>
+        <div class="open__mark" data-open-mark><Logo title="Flemingo International" /></div>
+        <p class="statement" data-open-line>Since 1997 Flemingo has opened shops wherever travellers cross a border: UN commissary shops in Nairobi first, then airports and seaports across Africa and India, cruise ships, aircraft cabins and diplomatic missions.</p>
+        <dl class="open__facts" data-open-line>
+          <div><dt>Founded</dt><dd>1997</dd></div>
+          <div><dt>Head office</dt><dd>Jebel Ali Free Zone, Dubai</dd></div>
+          <div><dt>Regional head office</dt><dd>Seeduwa, Sri Lanka</dd></div>
+          <div><dt>India office</dt><dd>Navi Mumbai</dd></div>
+        </dl>
+        <a class="link link--red" href="/the-company/overview" data-open-line>Our story <Icon name="arrow" /></a>
       </div>
     </div>
   </section>
@@ -290,22 +262,6 @@ const keyYears = [
 </Base>
 
 <style>
-  /* intro: the takeoff film, then the logo flies into the nav */
-  .intro { --logo-word: #fff; --logo-tag: #fff; position: fixed; inset: 0; z-index: 200; color: var(--porcelain); }
-  .intro { animation: intro-gone 0s 16s forwards; } /* if the script never runs, the intro still gets out of the way */
-  @keyframes intro-gone { to { visibility: hidden; } }
-  .intro__film { position: absolute; inset: 0; background: var(--night); }
-  /* the film opens by fading up from night over its still first shot, so the moment it takes to start never reads as a stall */
-  .intro__film img, .intro__film video { animation: film-in 0.6s var(--ease-copy) both; }
-  @keyframes film-in { from { opacity: 0; } }
-  .intro__film img, .intro__film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .intro__plate { opacity: 0; } /* the runway with the logo's lights off, faded in under the logo as it forms */
-  .intro__logo { position: absolute; left: 0; top: 0; visibility: hidden; transform-origin: 0 0; will-change: transform; } /* placed over the film's logo by the timeline */
-  .intro__logo :global(svg) { display: block; width: 100%; height: auto; overflow: visible; }
-  .intro :focus-visible { outline-color: var(--red-glow); }
-  .intro__skip { position: absolute; right: var(--m); bottom: calc(clamp(16px, 3vw, 32px) + env(safe-area-inset-bottom)); background: none; border: 0; padding: 0; cursor: pointer; color: var(--porcelain); text-shadow: 0 1px 12px rgb(0 0 0 / 0.5); }
-  :global(html.motion.intro-on:not(.nav-in)) [data-hero], :global(html.motion.intro-on:not(.nav-in)) [data-hero-img] { animation-play-state: paused; } /* the hero enters as the film lifts */
-
   /* hero */
   .hero { position: relative; min-height: 100svh; padding-top: calc(var(--nav-h) + clamp(1.5rem, 4vw, 3.5rem)); display: flex; flex-direction: column; overflow: clip; }
   .hero__grid { flex: 1; display: grid; gap: 3rem; align-items: center; }
@@ -344,32 +300,35 @@ const keyYears = [
   @keyframes rise { from { opacity: 0.2; translate: 0 30px; } }
   @keyframes reveal-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 
-  /* open: photo to section */
-  .open { position: relative; background: var(--night); }
+  /* open: film to section. Still pages get the first frame, then the logo and the statement on night */
+  .open { position: relative; }
   .open__stage { position: relative; }
-  .open__img { position: relative; height: 100svh; overflow: hidden; }
-  .open__img :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; } /* the sign stays in view */
-  .open__panel { position: relative; z-index: 2; background: var(--porcelain); color: var(--ink); }
-  .open__panel-in { padding: clamp(2.5rem, 5vw, 4.5rem) var(--m); display: grid; gap: 2rem; max-width: 64rem; }
+  .open__film { position: relative; height: 100svh; overflow: hidden; }
+  .open__film img, .open__film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .open__film video { opacity: 0; transition: opacity 0.4s var(--ease-out); }
+  .open__film video.is-ready { opacity: 1; }
+  .open__plate { opacity: 0; } /* the runway with the logo's lights off, under the logo as it forms */
+  .open__logo { position: absolute; left: 0; top: 0; z-index: 2; visibility: hidden; transform-origin: 0 0; will-change: transform; --logo-word: #fff; --logo-tag: #fff; }
+  .open__logo :global(.logo-tag) { opacity: 0; } /* the film's logo has no strapline; it arrives as the logo lands */
+  .open__logo :global(svg), .open__mark :global(svg) { display: block; width: 100%; height: auto; overflow: visible; }
+  .open__copy { --logo-word: #fff; --logo-tag: #fff; display: grid; gap: clamp(1.4rem, 2.5vw, 2rem); padding-block: clamp(3rem, 7vw, 6rem); max-width: 64rem; margin-inline: 0; }
+  .open__mark { width: clamp(200px, 22vw, 320px); }
+  .open__copy .statement { color: var(--porcelain); }
   .open__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1rem 2rem; margin: 0; }
-  .open__facts div { border-top: 1px solid var(--line); padding-top: 0.8rem; }
-  .open__facts dt { font-size: var(--t-micro); color: var(--ink-2); }
+  .open__facts div { border-top: 1px solid var(--line-night); padding-top: 0.8rem; }
+  .open__facts dt { font-size: var(--t-micro); color: var(--mist); }
   .open__facts dd { margin: 0.25rem 0 0; font-weight: 500; }
-  @media (min-width: 760px) {
-    :global(html.motion) .open__stage { height: 100svh; overflow: hidden; }
-    :global(html.motion) .open__img { position: absolute; inset: 0; height: auto; clip-path: inset(var(--ct, 16%) var(--cx, 24%) var(--cb, 16%) var(--cx, 24%)); }
-    :global(html.motion) .open__img :global(img) { scale: var(--s, 1.18); }
-    :global(html.motion) .open__panel { position: absolute; left: 0; bottom: 0; width: min(100%, 64rem); translate: 0 var(--py, 110%); }
-  }
+  :global(html.motion) .open__stage { height: 100svh; overflow: hidden; }
+  :global(html.motion) .open__film { position: absolute; inset: 0; height: auto; clip-path: inset(var(--ct, 16%) var(--cx, 24%) var(--cb, 16%) var(--cx, 24%)); }
+  :global(html.motion) .open__film img, :global(html.motion) .open__film video { scale: var(--s, 1.18); }
+  :global(html.motion) .open__copy { position: absolute; inset: 0; z-index: 1; align-content: center; padding-inline: var(--m); }
+  :global(html.motion) .open__mark { visibility: hidden; } /* the logo from the film lands here */
+  :global(html.motion) [data-open-line] { opacity: 0; }
   @media (max-width: 759px) {
-    :global(html.motion) .open__img { clip-path: inset(9% 7% 9% 7%); transition: clip-path 1.5s var(--ease-cut); }
-    :global(html.motion) .open__img :global(img) { scale: 1.16; transition: scale 1.8s var(--ease-out); }
-    :global(html.motion) .open.is-open .open__img { clip-path: inset(0 0 0 0); }
-    :global(html.motion) .open.is-open .open__img :global(img) { scale: 1; }
-    .open { background: var(--porcelain); padding-bottom: 4rem; }
-    .open__img { height: 78svh; }
-    .open__panel { margin: -22svh var(--m) 0; border-radius: 22px; box-shadow: 0 30px 60px -30px rgb(20 17 20 / 0.4); }
-    .open__panel-in { padding: 1.8rem 1.4rem 1.6rem; gap: 1.4rem; }
+    .open__copy { gap: 1.2rem; }
+    .open__copy .statement { font-size: clamp(1.25rem, 1rem + 1.6vw, 1.55rem); }
+    .open__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem 1.2rem; }
+    .open__facts dd { font-size: 0.95rem; }
   }
 
   /* crossings */

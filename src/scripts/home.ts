@@ -1,75 +1,7 @@
-// Home: the takeoff film opens the site, the airfield opens into the statement, the crossings open through the flamingo.
+// Home: the takeoff film runs with the scroll into the founding statement, the crossings open through the flamingo.
 import { gsap, ScrollTrigger, still, lenis, scrollToY } from './main';
 import film from '../data/film.json';
 
-
-/* ---------- intro, every load: the takeoff film, then the runway's logo flies into the nav and the site appears ---------- */
-const intro = document.querySelector<HTMLElement>('[data-intro]');
-if (intro && !intro.hidden) { // shown by the inline script under it: motion on, not arriving from another page of the site
-  scrollTo(0, 0); // always lands on the hero, even after a refresh further down the page
-  lenis?.scrollTo(0, { immediate: true, force: true });
-  lenis?.stop();
-  const root = document.documentElement;
-  const filmBox = intro.querySelector<HTMLElement>('[data-intro-film]')!;
-  const video = filmBox.querySelector('video')!;
-  const flyer = intro.querySelector<HTMLElement>('[data-intro-logo]')!;
-  const plate = intro.querySelector<HTMLElement>('[data-intro-plate]')!;
-  const navLogo = document.querySelector<SVGElement>('.nav__logo svg')!;
-  const reg = film[video.src.includes('-tall') ? 'tall' : 'wide']; // where the film draws the logo (written by the 3D build)
-  const off = new AbortController();
-  let playing = false;
-  // the vector logo laid exactly over the film's last frame; the film is cover-fitted, the SVG box starts at (-1, -1)
-  const over = () => {
-    const k = Math.max(innerWidth / reg.aspect[0], innerHeight / reg.aspect[1]);
-    const w = reg.aspect[0] * k, h = reg.aspect[1] * k;
-    return { x: (innerWidth - w) / 2 + (reg.u0 - reg.ku) * w, y: (innerHeight - h) / 2 + (reg.v0 - reg.kv) * h, width: 242 * reg.ku * w };
-  };
-  const reveal = (fly: boolean) => {
-    if (off.signal.aborted) return;
-    off.abort();
-    const skipBtn = intro.querySelector('[data-intro-skip]');
-    const tl = gsap.timeline({ onComplete: () => { navLogo.style.visibility = ''; intro.remove(); lenis?.start(); } });
-    if (fly) {
-      const a = over(), b = navLogo.getBoundingClientRect(), tag = flyer.querySelector('.logo-tag');
-      navLogo.style.visibility = 'hidden';
-      gsap.set(flyer, { width: a.width, x: a.x, y: a.y, opacity: 0, visibility: 'visible' });
-      gsap.set(tag, { opacity: 0 });
-      // the lights draw together into the logo, glowing, while the runway under it goes dark: one logo, and it lifts away
-      tl.fromTo(flyer, { opacity: 0, filter: 'drop-shadow(0 0 22px rgba(255, 228, 210, 0.6))' },
-          { opacity: 1, duration: 0.32, ease: 'power1.out' })
-        .to(plate, { opacity: 1, duration: 0.3, ease: 'none' }, 0.1)
-        .to(flyer, { filter: 'drop-shadow(0 0 0px rgba(255, 228, 210, 0))', duration: 0.5, ease: 'power2.out' }, 0.3)
-        .set(flyer, { filter: 'none' }, 0.8)
-        .addLabel('fly', 0.45)
-        .to(flyer, { x: b.left, y: b.top, scale: b.width / a.width, duration: 1.15, ease: 'power3.inOut' }, 'fly')
-        .to(filmBox, { opacity: 0, scale: 1.04, duration: 0.85, ease: 'power2.inOut' }, 'fly')
-        .to(skipBtn, { autoAlpha: 0, duration: 0.3, ease: 'none' }, 'fly')
-        .call(() => root.classList.remove('intro-on'), [], 'fly') // the hero enters as the film lifts
-        .to(tag, { opacity: 1, duration: 0.4, ease: 'none' }, 'fly+=0.75');
-    } else {
-      tl.call(() => root.classList.remove('intro-on')).to([filmBox, skipBtn], { autoAlpha: 0, duration: 0.7, ease: 'power2.inOut' }).set(flyer, { display: 'none' }, 0);
-    }
-  };
-  // skip (the link, a scroll, a key): straight to the film's last frame, then the same landing
-  const skip = () => {
-    if (off.signal.aborted) return;
-    if (video.readyState < 2 || !video.duration) return reveal(false);
-    video.pause();
-    video.addEventListener('seeked', () => reveal(true), { once: true });
-    video.currentTime = video.duration - 0.04;
-  };
-  const o = { signal: off.signal, passive: true };
-  video.addEventListener('playing', () => { playing = true; }, o);
-  video.addEventListener('ended', () => reveal(true), o);
-  video.addEventListener('error', () => reveal(false), o);
-  intro.querySelector('[data-intro-skip]')!.addEventListener('click', skip, o);
-  addEventListener('wheel', skip, o);
-  addEventListener('touchmove', skip, o);
-  addEventListener('keydown', (e) => { if (e.key !== 'Tab' && e.key !== 'Shift') skip(); }, o);
-  if (video.error) reveal(false); // failed before this script arrived
-  setTimeout(() => { if (!playing) skip(); }, 5000); // a stalled network or blocked autoplay: land without waiting
-  setTimeout(skip, 13000);
-}
 
 /* ---------- hero depth: two photographs at two speeds ---------- */
 if (!still) document.querySelectorAll<HTMLElement>('[data-depth]').forEach((el) => {
@@ -77,21 +9,64 @@ if (!still) document.querySelectorAll<HTMLElement>('[data-depth]').forEach((el) 
   gsap.to(el, { yPercent: k, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 });
 
-/* ---------- photo to section: the airfield opens to full bleed, the statement rises over it ---------- */
+/* ---------- film to section: the takeoff runs with the scroll; the runway's lights become the logo, which rises to head the statement ---------- */
 const open = document.querySelector<HTMLElement>('[data-open]');
-if (open && !still && matchMedia('(min-width: 760px)').matches) {
+if (open && !still) {
+  const wide = matchMedia('(min-width: 760px)').matches;
   const stage = open.querySelector<HTMLElement>('[data-open-stage]')!;
-  const imgBox = open.querySelector<HTMLElement>('[data-open-img]')!;
-  const panel = open.querySelector<HTMLElement>('[data-open-panel]')!;
-  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: open, start: 'top top', end: '+=170%', pin: stage, scrub: 0.6, anticipatePin: 1 } })
-    .fromTo(imgBox, { '--ct': '16%', '--cb': '16%', '--cx': '24%', '--s': 1.18 }, { '--ct': '0%', '--cb': '0%', '--cx': '0%', '--s': 1, duration: 1 })
-    .fromTo(panel, { '--py': '110%' }, { '--py': '0%', duration: 0.6, ease: 'power2.out' }, 0.95)
-    .to({}, { duration: 0.35 });
-}
+  const filmBox = open.querySelector<HTMLElement>('[data-open-film]')!;
+  const video = filmBox.querySelector('video')!;
+  const plate = open.querySelector<HTMLElement>('[data-open-plate]')!;
+  const flyer = open.querySelector<HTMLElement>('[data-open-logo]')!;
+  const mark = open.querySelector<HTMLElement>('[data-open-mark]')!;
+  const lines = open.querySelectorAll<HTMLElement>('[data-open-line]');
+  const tag = flyer.querySelector('.logo-tag');
+  const tall = matchMedia('(max-aspect-ratio: 1/1)').matches;
+  const reg = film[tall ? 'tall' : 'wide']; // where the film draws the logo in its last frame (written by the 3D build)
 
-if (open && !still && matchMedia('(max-width: 759px)').matches) {
-  const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { open.classList.add('is-open'); io.disconnect(); } }, { rootMargin: '0px 0px -25% 0px' });
+  // the film loads as the section comes near. WebKit decodes no frames for seeking until it has played, and repaints
+  // only after a real seek: play, pause, then always seek once; the film shows once that first seek lands
+  let want = 0, ready = false;
+  const seek = () => { if (ready && !video.seeking && Math.abs(video.currentTime - want) > 0.02) video.currentTime = want; };
+  const prime = () => { video.pause(); ready = true; video.currentTime = Math.max(0.001, want); };
+  video.addEventListener('seeked', () => { video.classList.add('is-ready'); seek(); });
+  const io = new IntersectionObserver((es) => {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    video.src = (tall ? video.dataset.tall : video.dataset.wide)!;
+    video.load();
+    video.play().then(prime, () => (video.readyState >= 2 ? prime() : video.addEventListener('loadeddata', prime, { once: true })));
+  }, { rootMargin: '150% 0px' });
   io.observe(open);
+
+  // the vector logo laid exactly over the film's last frame (cover-fitted to the stage), and where it lands: the slot over the statement
+  const over = () => {
+    const W = stage.clientWidth, H = stage.clientHeight, k = Math.max(W / reg.aspect[0], H / reg.aspect[1]);
+    const w = reg.aspect[0] * k, h = reg.aspect[1] * k;
+    return { x: (W - w) / 2 + (reg.u0 - reg.ku) * w, y: (H - h) / 2 + (reg.v0 - reg.kv) * h, width: 242 * reg.ku * w };
+  };
+  const land = () => {
+    const m = mark.getBoundingClientRect(), st = stage.getBoundingClientRect();
+    return { x: m.left - st.left, y: m.top - st.top, scale: m.width / over().width };
+  };
+  const run = { p: 0 };
+  gsap.set(flyer, { autoAlpha: 0 }); // hidden until the lights form it (scrolling back hides it again)
+  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: open, start: 'top top', end: '+=520%', pin: stage, scrub: 0.5, anticipatePin: 1, invalidateOnRefresh: true } })
+    .fromTo(filmBox, wide ? { '--ct': '16%', '--cb': '16%', '--cx': '24%', '--s': 1.18 } : { '--ct': '9%', '--cb': '9%', '--cx': '7%', '--s': 1.12 },
+      { '--ct': '0%', '--cb': '0%', '--cx': '0%', '--s': 1, duration: 0.8 })
+    .to(run, { p: 1, duration: 4, onUpdate: () => { want = run.p * Math.max(0, (video.duration || 0) - 0.05); seek(); } })
+    // the lights draw together into the logo while the runway under it goes dark: one logo
+    .addLabel('form')
+    .set(flyer, { x: () => over().x, y: () => over().y, width: () => over().width, scale: 1 }, 'form')
+    .to(flyer, { autoAlpha: 1, duration: 0.4 }, 'form')
+    .to(plate, { opacity: 1, duration: 0.35 }, 'form+=0.1')
+    // then it rises to head the statement, the film gives way to night, and the statement comes in under it
+    .addLabel('rise', 'form+=0.6')
+    .to(flyer, { x: () => land().x, y: () => land().y, scale: () => land().scale, duration: 1, ease: 'power2.inOut' }, 'rise')
+    .to(filmBox, { opacity: 0, duration: 0.8, ease: 'power1.inOut' }, 'rise')
+    .to(tag, { opacity: 1, duration: 0.4 }, 'rise+=0.6')
+    .fromTo(lines, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.15, ease: 'power2.out' }, 'rise+=0.6')
+    .to({}, { duration: 0.6 }); // a beat to read before the page moves on
 }
 
 /* ---------- the crossings: each photograph opens through the flamingo ---------- */
