@@ -1,0 +1,5 @@
+# Keep the pages.dev previews out of search; the live site stays on flemingo-intl.com
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
