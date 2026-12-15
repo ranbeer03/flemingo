@@ -6,7 +6,7 @@ import Icon from '../../components/Icon.astro';
 import { pic } from '../../lib/img';
 import { site } from '../../data/site';
 
-const [goDutyFree, preorder] = site.preorder;
+const [goDutyFree] = site.preorder;
 const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
 ---
 <Base title="Pre-order" description="Reserve and collect: shop online for your favourite duty free products from home and collect them on your next trip abroad. Flemingo India pre-order and Go Duty Free.">
@@ -24,13 +24,6 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
         <p class="po__strap">Your runway to hassle-free shopping.</p>
         <ul class="po__links">
           <li>
-            <a href={preorder.href} target="_blank" rel="noopener">
-              <span class="po__name">Go for pre-order</span>
-              <span class="po__host">{host(preorder.href)}</span>
-              <Icon name="arrow-up-right" />
-            </a>
-          </li>
-          <li>
             <a href={goDutyFree.href} target="_blank" rel="noopener">
               <span class="po__name">{goDutyFree.label}</span>
               <span class="po__host">{host(goDutyFree.href)}</span>
@@ -38,7 +31,7 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
             </a>
           </li>
         </ul>
-        <p class="po__note">Both open in a new tab.</p>
+        <p class="po__note">Opens in a new tab.</p>
       </div>
     </div>
   </section>

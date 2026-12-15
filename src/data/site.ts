@@ -11,7 +11,6 @@ export const site = {
   forms: { endpoint: '', accessKey: '', inbox: '' },
   preorder: [
     { label: 'Go Duty Free (India)', href: 'https://godutyfree.in/' },
-    { label: 'Flemingo Duty Free pre-order', href: 'http://flemingodutyfree.com/' },
   ],
   social: [
     { label: 'Facebook', href: 'https://www.facebook.com/Flemingo-International-984505715013182' },
